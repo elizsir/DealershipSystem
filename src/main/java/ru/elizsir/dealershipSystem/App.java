@@ -1,4 +1,4 @@
-package org.example;
+package ru.elizsir.dealershipSystem;
 
 public final class App {
     private App() {

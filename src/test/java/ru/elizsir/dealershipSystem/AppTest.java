@@ -1,4 +1,4 @@
-package org.example;
+package ru.elizsir.dealershipSystem;
 
 import org.junit.jupiter.api.Test;
 
