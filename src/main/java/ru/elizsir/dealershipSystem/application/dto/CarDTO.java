@@ -12,9 +12,12 @@ public class CarDTO {
     UUID carId;
     String target;
     Double cost;
-    int[] color;
+    String color;
     UUID wheelsId;
     UUID transmissionId;
     UUID rudderId;
     UUID interiorId;
+    String createdAt;
+    String updatedAt;
+    boolean isDeleted;
 }

@@ -2,10 +2,7 @@ package ru.elizsir.dealershipSystem.application.contracts.models;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import ru.elizsir.dealershipSystem.domain.enums.Body;
-import ru.elizsir.dealershipSystem.domain.enums.CarTarget;
-import ru.elizsir.dealershipSystem.domain.enums.Fuel;
-import ru.elizsir.dealershipSystem.domain.enums.VehicleDrive;
+import ru.elizsir.dealershipSystem.domain.enums.*;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Cost;
 import ru.elizsir.dealershipSystem.domain.valueObjects.EngineCapacity;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Power;
@@ -28,6 +25,6 @@ public class FilterParameters {
     private EngineCapacity maxEngineCapacity;
     List<VehicleDrive> vehicleDrives;
     List<CarTarget> targets;
-    List<Color> colors;
+    List<CarColor> colors;
     List<String> transmissions;
 }

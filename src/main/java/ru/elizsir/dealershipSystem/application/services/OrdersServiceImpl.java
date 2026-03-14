@@ -10,15 +10,13 @@ import ru.elizsir.dealershipSystem.domain.enums.CarTarget;
 import ru.elizsir.dealershipSystem.domain.enums.OrderTarget;
 import ru.elizsir.dealershipSystem.domain.enums.UserRole;
 import ru.elizsir.dealershipSystem.domain.exceptions.AddOrderException;
+import ru.elizsir.dealershipSystem.domain.exceptions.SearchException;
 import ru.elizsir.dealershipSystem.domain.storages.CarsStorage;
 import ru.elizsir.dealershipSystem.domain.storages.OrdersStorage;
 import ru.elizsir.dealershipSystem.domain.storages.UsersStorage;
 import ru.elizsir.dealershipSystem.domain.users.User;
 
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
-import java.util.UUID;
+import java.util.*;
 
 @AllArgsConstructor
 public class OrdersServiceImpl implements OrdersService {
@@ -55,48 +53,42 @@ public class OrdersServiceImpl implements OrdersService {
     }
 
     @Override
-    public void addOrderStock(OrderDTO orderDTO){
-        User client = usersStorage.findById(orderDTO.getClientId());
-        User carShopManager = usersStorage.findById(orderDTO.getCarShopManagerId());
-        Car car = carsStorage.findById(orderDTO.getCarId());
+    public Order saveOrder(OrderDTO orderDTO) {
+        Optional<User> client = usersStorage.findById(orderDTO.getClientId());
 
-        if (!"STOCK".equals(orderDTO.getTarget().toUpperCase())){
-            throw new AddOrderException("This order is not stock order");
+        if (client.isEmpty()){
+            throw new SearchException("Client not found");
         }
 
-        if (client.getRole() != UserRole.CLIENT){
+        Optional<User> carShopManager = usersStorage.findById(orderDTO.getCarShopManagerId());
+
+        if (carShopManager.isEmpty()){
+            throw new SearchException("Manager not found");
+        }
+
+        Optional<Car> car = carsStorage.findById(orderDTO.getCarId());
+
+        if (car.isEmpty()){
+            throw new SearchException("Car not found");
+        }
+
+        if (client.get().getRole() != UserRole.CLIENT) {
             throw new AddOrderException("This user is not a client");
         }
 
-        if (car.getTarget() != CarTarget.FREE){
-            throw new AddOrderException("This car is not free");
+        Order order;
+
+        switch (car.get().getTarget()){
+            case CarTarget.FREE -> order = orderMapper.toModel(orderDTO, client.get(), carShopManager.get(), car.get(), OrderTarget.STOCK);
+            case CarTarget.PRODUCTION -> order = orderMapper.toModel(orderDTO, client.get(), carShopManager.get(), car.get(), OrderTarget.PRODUCTION);
+            default -> throw new AddOrderException("Can not place an order for this car");
         }
 
-        Order order = orderMapper.toModel(orderDTO, client, carShopManager, car);
-        ordersStorage.add(order);
-    }
-
-    @Override
-    public void addOrderProduction(OrderDTO orderDTO) {
-        User client = usersStorage.findById(orderDTO.getClientId());
-        User carShopManager = usersStorage.findById(orderDTO.getCarShopManagerId());
-        Car car = carsStorage.findById(orderDTO.getCarId());
-
-        if (!"PRODUCTION".equals(orderDTO.getTarget().toUpperCase()))
-        {
-            throw new AddOrderException("This order is not production order");
+        if (order.getId() != null && ordersStorage.findById(order.getId()).isEmpty()){
+            throw new SearchException("Order not found");
         }
 
-        if (client.getRole() != UserRole.CLIENT) {
-            throw new AddOrderException("This user is not a client");
-        }
-
-        if (car.getTarget() != CarTarget.PRODUCTION) {
-            throw new AddOrderException("This car is not production car");
-        }
-
-        Order order = orderMapper.toModel(orderDTO, client, carShopManager, car);
-        ordersStorage.add(order);
+        return ordersStorage.save(order);
     }
 
     @Override
@@ -119,87 +111,92 @@ public class OrdersServiceImpl implements OrdersService {
     }
 
     @Override
-    public Order findById(UUID id){
-        return ordersStorage.findById(id);
-    }
-
-    @Override
     public Order findOrderById(UUID id){
-        return ordersStorage.findById(id);
+        if (ordersStorage.findById(id).isEmpty()){
+            throw new SearchException("Order not found");
+        }
+
+        return ordersStorage.findById(id).get();
     }
 
     @Override
     public void deleteOrder(UUID id){
-        ordersStorage.delete(id);
-    }
-
-    @Override
-    public void updateOrderStock(OrderDTO orderDTO){
-
-        if (! "STOCK".equals(orderDTO.getTarget().toUpperCase())){
-            throw new AddOrderException("This order is not stock order");
+        if (ordersStorage.findById(id).isEmpty()){
+            throw new SearchException("Order not found");
         }
 
-        ordersStorage.delete(orderDTO.getOrderId());
-        addOrderStock(orderDTO);
+        ordersStorage.deleteById(id);
     }
 
     @Override
-    public void updateOrderProduction(OrderDTO orderDTO){
-
-        if (!"PRODUCTION".equals(orderDTO.getTarget().toUpperCase())){
-            throw new AddOrderException("This order is not production order");
+    public Order approveOrder(UUID orderId) {
+        if (ordersStorage.findById(orderId).isEmpty()){
+            throw new SearchException("Order not found");
         }
 
-        ordersStorage.delete(orderDTO.getOrderId());
-        addOrderProduction(orderDTO);
-    }
-
-    @Override
-    public void approveOrder(UUID orderId) {
-        Order order = ordersStorage.findById(orderId);
+        Order order = ordersStorage.findById(orderId).get();
         order.getState().approve(order);
 
-        addOrderProduction(orderMapper.toDTO(order));
+        return saveOrder(orderMapper.toDTO(order));
     }
 
     @Override
-    public void awaitPaymentOrder(UUID orderId) {
-        Order order = ordersStorage.findById(orderId);
+    public Order awaitPaymentOrder(UUID orderId) {
+        if (ordersStorage.findById(orderId).isEmpty()){
+            throw new SearchException("Order not found");
+        }
+
+        Order order = ordersStorage.findById(orderId).get();
         order.getState().awaitPayment(order);
 
-        addOrderProduction(orderMapper.toDTO(order));
+        return saveOrder(orderMapper.toDTO(order));
     }
 
     @Override
-    public void cancelOrder(UUID orderId) {
-        Order order = ordersStorage.findById(orderId);
+    public Order cancelOrder(UUID orderId) {
+        if (ordersStorage.findById(orderId).isEmpty()){
+            throw new SearchException("Order not found");
+        }
+
+        Order order = ordersStorage.findById(orderId).get();
         order.getState().cancel(order);
 
-        addOrderProduction(orderMapper.toDTO(order));
+        return saveOrder(orderMapper.toDTO(order));
     }
 
     @Override
-    public void completeOrder(UUID orderId) {
-        Order order = ordersStorage.findById(orderId);
+    public Order completeOrder(UUID orderId) {
+        if (ordersStorage.findById(orderId).isEmpty()){
+            throw new SearchException("Order not found");
+        }
+
+        Order order = ordersStorage.findById(orderId).get();
         order.getState().complete(order);
 
-        addOrderProduction(orderMapper.toDTO(order));
+        return saveOrder(orderMapper.toDTO(order));
     }
 
     @Override
-    public void payOrder(UUID orderId) {
-        Order order = ordersStorage.findById(orderId);
+    public Order payOrder(UUID orderId) {
+        if (ordersStorage.findById(orderId).isEmpty()){
+            throw new SearchException("Order not found");
+        }
+
+        Order order = ordersStorage.findById(orderId).get();
         order.getState().pay(order);
 
-        addOrderProduction(orderMapper.toDTO(order));
+        return saveOrder(orderMapper.toDTO(order));
     }
 
     @Override
-    public void readyOrder(UUID orderId) {
-        Order order = ordersStorage.findById(orderId);
+    public Order readyOrder(UUID orderId) {
+        if (ordersStorage.findById(orderId).isEmpty()){
+            throw new SearchException("Order not found");
+        }
+
+        Order order = ordersStorage.findById(orderId).get();
         order.getState().ready(order);
 
-        addOrderProduction(orderMapper.toDTO(order));
+        return saveOrder(orderMapper.toDTO(order));
     }
 }

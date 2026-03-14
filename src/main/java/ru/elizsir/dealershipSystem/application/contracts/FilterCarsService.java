@@ -1,10 +1,7 @@
 package ru.elizsir.dealershipSystem.application.contracts;
 
 import ru.elizsir.dealershipSystem.domain.entities.cars.Car;
-import ru.elizsir.dealershipSystem.domain.enums.Body;
-import ru.elizsir.dealershipSystem.domain.enums.CarTarget;
-import ru.elizsir.dealershipSystem.domain.enums.Fuel;
-import ru.elizsir.dealershipSystem.domain.enums.VehicleDrive;
+import ru.elizsir.dealershipSystem.domain.enums.*;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Cost;
 import ru.elizsir.dealershipSystem.domain.valueObjects.EngineCapacity;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Power;
@@ -24,5 +21,5 @@ public interface FilterCarsService {
     List<Car> filterByEngineCapacity(List<Car> cars, EngineCapacity minCapacity, EngineCapacity maxCapacity);
     List<Car> filterByTransmission(List<Car> cars, List<String> transmissions);
     List<Car> filterByVehicleDrive(List<Car> cars, List<VehicleDrive> vehicleDrives);
-    List<Car> filterByColor(List<Car> cars, List<Color> colors);
+    List<Car> filterByColor(List<Car> cars, List<CarColor> colors);
 }

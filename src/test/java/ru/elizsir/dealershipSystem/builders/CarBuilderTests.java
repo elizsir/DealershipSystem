@@ -41,10 +41,10 @@ public class CarBuilderTests {
     @BeforeEach
     public void initialization(){
         id = UUID.randomUUID();
-        rudder = new SparePart(new Cost(0.0), SparePartCategory.RUDDER, "simple", UUID.randomUUID(), new HashSet<>());
-        wheels = new SparePart(new Cost(0.0), SparePartCategory.WHEELS, "17_STANDARD", UUID.randomUUID(), new HashSet<>());
-        transmission = new SparePart(new Cost(0.0), SparePartCategory.TRANSMISSION, "mechanic_6", UUID.randomUUID(), new HashSet<>());
-        interior = new SparePart(new Cost(0.0), SparePartCategory.INTERIOR, "leather", UUID.randomUUID(), new HashSet<>());
+        rudder = new SparePart(new Cost(0.0), SparePartCategory.RUDDER, "simple", new HashSet<>());
+        wheels = new SparePart(new Cost(0.0), SparePartCategory.WHEELS, "17_STANDARD", new HashSet<>());
+        transmission = new SparePart(new Cost(0.0), SparePartCategory.TRANSMISSION, "mechanic_6", new HashSet<>());
+        interior = new SparePart(new Cost(0.0), SparePartCategory.INTERIOR, "leather", new HashSet<>());
 
         carModel = new CarModelBuilder()
                 .withBrand("BMW")
@@ -62,10 +62,10 @@ public class CarBuilderTests {
 
         compatibleModels.add(carModel);
 
-        newRudder = new SparePart(new Cost(100000.0), SparePartCategory.RUDDER, "simple", UUID.randomUUID(), compatibleModels);
-        newWheels = new SparePart(new Cost(100000.0), SparePartCategory.WHEELS, "17_STANDARD", UUID.randomUUID(), compatibleModels);
-        newTransmission = new SparePart(new Cost(100000.0), SparePartCategory.TRANSMISSION, "mechanic_6", UUID.randomUUID(), compatibleModels);
-        newInterior = new SparePart(new Cost(100000.0), SparePartCategory.INTERIOR, "leather", UUID.randomUUID(), compatibleModels);
+        newRudder = new SparePart(new Cost(100000.0), SparePartCategory.RUDDER, "simple", compatibleModels);
+        newWheels = new SparePart(new Cost(100000.0), SparePartCategory.WHEELS, "17_STANDARD", compatibleModels);
+        newTransmission = new SparePart(new Cost(100000.0), SparePartCategory.TRANSMISSION, "mechanic_6", compatibleModels);
+        newInterior = new SparePart(new Cost(100000.0), SparePartCategory.INTERIOR, "leather", compatibleModels);
     }
 
     @Test
@@ -75,7 +75,7 @@ public class CarBuilderTests {
         Car car = assertDoesNotThrow(() ->new CarBuilder()
                 .withCarModel(carModel)
                 .withCarTarget(CarTarget.FREE)
-                .withColor(new Color(16))
+                .withColor(CarColor.BLUE)
                 .withFuel(Fuel.DIESEL)
                 .withId(id)
                 .withVehicleDrive(VehicleDrive.BACK)
@@ -84,7 +84,7 @@ public class CarBuilderTests {
         // Assert
         assertEquals(carModel, car.getCarModel());
         assertEquals(CarTarget.FREE, car.getTarget());
-        assertEquals(new Color(16), car.getColor());
+        assertEquals(CarColor.BLUE, car.getColor());
         assertEquals(Fuel.DIESEL, car.getFuel());
         assertEquals(id, car.getId());
         assertEquals(VehicleDrive.BACK, car.getVehicleDrive());
@@ -103,7 +103,7 @@ public class CarBuilderTests {
         DomainValidationException car = assertThrows(DomainValidationException.class, () ->new CarBuilder()
                 .withCarModel(carModel)
                 .withCarTarget(CarTarget.FREE)
-                .withColor(new Color(16))
+                .withColor(CarColor.BLUE)
                 .withFuel(Fuel.DIESEL)
                 .withId(id)
                 .build());
@@ -116,7 +116,7 @@ public class CarBuilderTests {
         DomainValidationException car = assertThrows(DomainValidationException.class, () ->new CarBuilder()
                 .withCarModel(carModel)
                 .withCarTarget(CarTarget.FREE)
-                .withColor(new Color(16))
+                .withColor(CarColor.BLUE)
                 .withFuel(Fuel.DIESEL)
                 .withId(id)
                 .withVehicleDrive(VehicleDrive.BACK)
@@ -134,7 +134,7 @@ public class CarBuilderTests {
         IncompatibleComponentException car = assertThrows(IncompatibleComponentException.class, () ->new CarBuilder()
                 .withCarModel(carModel)
                 .withCarTarget(CarTarget.FREE)
-                .withColor(new Color(16))
+                .withColor(CarColor.BLUE)
                 .withFuel(Fuel.DIESEL)
                 .withId(id)
                 .withVehicleDrive(VehicleDrive.BACK)
@@ -151,7 +151,7 @@ public class CarBuilderTests {
         // Act
         DomainValidationException car = assertThrows(DomainValidationException.class, () ->new CarBuilder()
                 .withCarTarget(CarTarget.FREE)
-                .withColor(new Color(16))
+                .withColor(CarColor.BLUE)
                 .withFuel(Fuel.DIESEL)
                 .withId(id)
                 .withVehicleDrive(VehicleDrive.BACK)
@@ -170,7 +170,7 @@ public class CarBuilderTests {
         Car car = assertDoesNotThrow(() ->new CarBuilder()
                 .withCarModel(carModel)
                 .withCarTarget(CarTarget.FREE)
-                .withColor(new Color(16))
+                .withColor(CarColor.BLUE)
                 .withFuel(Fuel.DIESEL)
                 .withId(id)
                 .withVehicleDrive(VehicleDrive.BACK)
@@ -183,7 +183,7 @@ public class CarBuilderTests {
         // Assert
         assertEquals(carModel, car.getCarModel());
         assertEquals(CarTarget.FREE, car.getTarget());
-        assertEquals(new Color(16), car.getColor());
+        assertEquals(CarColor.BLUE, car.getColor());
         assertEquals(Fuel.DIESEL, car.getFuel());
         assertEquals(id, car.getId());
         assertEquals(VehicleDrive.BACK, car.getVehicleDrive());

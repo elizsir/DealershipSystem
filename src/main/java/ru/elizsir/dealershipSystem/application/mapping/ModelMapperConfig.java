@@ -33,6 +33,15 @@ public class ModelMapperConfig {
 
         mapper.addConverter(ctx -> {
             try {
+                return CarColor.valueOf(ctx.getSource().toUpperCase());
+            }
+            catch(Exception e){
+                throw new DomainValidationException("Car color is incorrect");
+            }
+        }, String.class, CarColor.class);
+
+        mapper.addConverter(ctx -> {
+            try {
                 return Body.valueOf(ctx.getSource().toUpperCase());
             }
             catch (Exception e){
@@ -57,15 +66,6 @@ public class ModelMapperConfig {
                 throw new DomainValidationException("SparePartCategory is incorrect");
             }
         }, String.class, SparePartCategory.class);
-
-        mapper.addConverter(ctx -> {
-            try{
-                return OrderTarget.valueOf(ctx.getSource().toUpperCase());
-            }
-            catch (Exception e){
-                throw new DomainValidationException("SparePartCategory is incorrect");
-            }
-        }, String.class, OrderTarget.class);
 
         mapper.addConverter(ctx -> {
             try{

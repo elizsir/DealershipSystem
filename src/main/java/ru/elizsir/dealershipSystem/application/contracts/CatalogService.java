@@ -13,24 +13,21 @@ import java.util.UUID;
 
 public interface CatalogService{
 
-    void addCar(CarDTO carDTO);
+    Car saveCar(CarDTO carDTO);
     void deleteCar(UUID id);
     Car findCarById(UUID id);
     List<Car> findAllCars();
     List<Car> findAllCars(CarFilterDTO carFilterDTO);
-    void updateCar(CarDTO carDTO);
 
 
-    void addSparePart(SparePartDTO sparePartDTO);
+    SparePart saveSparePart(SparePartDTO sparePartDTO);
     void deleteSparePart(UUID id);
     SparePart findSparePartById(UUID id);
     List<SparePart> findAllSpareParts();
-    void updateSparePart(SparePartDTO sparePartDTO);
 
 
-    void addCarModel(CarModelDTO carModelDTO);
+    CarModel saveCarModel(CarModelDTO carModelDTO);
     void deleteCarModel(UUID id);
     CarModel findCarModelById(UUID id);
     List<CarModel> findAllCarModels();
-    void updateCarModel(CarModelDTO carModelDTO);
 }

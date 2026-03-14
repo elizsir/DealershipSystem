@@ -7,6 +7,7 @@ import ru.elizsir.dealershipSystem.domain.valueObjects.Cost;
 import ru.elizsir.dealershipSystem.domain.valueObjects.EngineCapacity;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Power;
 
+import java.time.Instant;
 import java.util.UUID;
 
 public class CarModelBuilder{
@@ -19,16 +20,35 @@ public class CarModelBuilder{
     private SparePart transmission = null;
     private SparePart rudder = null;
     private SparePart interior = null;
-    private UUID id = null;
     private Cost baseCost = null;
-
-    public CarModelBuilder withBody(Body newBody){
-        body = newBody;
-        return this;
-    }
+    private Instant createdAt = null;
+    private Instant updatedAt = null;
+    private boolean isDeleted = false;
+    private UUID id = null;
 
     public CarModelBuilder withId(UUID newId){
         id = newId;
+        return this;
+    }
+
+    public CarModelBuilder withCreatedAt(Instant time){
+        createdAt = time;
+        return this;
+    }
+
+    public CarModelBuilder withUpdatedAt(Instant time){
+        updatedAt = time;
+        return this;
+    }
+
+    public CarModelBuilder withIsDeleted(boolean deleted){
+        isDeleted = deleted;
+        return this;
+    }
+
+
+    public CarModelBuilder withBody(Body newBody){
+        body = newBody;
         return this;
     }
 
@@ -98,8 +118,24 @@ public class CarModelBuilder{
     }
 
     public CarModel build(){
-        if (interior != null && rudder != null && transmission != null && wheels != null && baseCost != null && engineCapacity != null && power != null && body != null && brand != null && model != null && id != null) {
-            return new CarModel(body, power, engineCapacity, brand, model, wheels, transmission, rudder, interior, id, baseCost);
+        if (interior != null && rudder != null && transmission != null && wheels != null && baseCost != null && engineCapacity != null && power != null && body != null && brand != null && model != null) {
+
+            return CarModel.builder()
+                    .id(id)
+                    .updatedAt(updatedAt)
+                    .isDeleted(isDeleted)
+                    .baseCost(baseCost)
+                    .body(body)
+                    .brand(brand)
+                    .engineCapacity(engineCapacity)
+                    .interior(interior)
+                    .model(model)
+                    .power(power)
+                    .rudder(rudder)
+                    .transmission(transmission)
+                    .createdAt(createdAt)
+                    .wheels(wheels)
+                    .build();
         }
 
         throw new DomainValidationException("Not all necessary components for the carModel have been selected");

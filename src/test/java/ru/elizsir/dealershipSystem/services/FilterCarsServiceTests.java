@@ -33,10 +33,10 @@ public class FilterCarsServiceTests {
     public void initialization(){
 
         // Arrange
-        SparePart rudder1 = new SparePart(new Cost(0.0), SparePartCategory.RUDDER, "simple", UUID.randomUUID(), new HashSet<>());
-        SparePart wheels1 = new SparePart(new Cost(0.0), SparePartCategory.WHEELS, "17_STANDARD", UUID.randomUUID(), new HashSet<>());
-        SparePart transmission1 = new SparePart(new Cost(0.0), SparePartCategory.TRANSMISSION, "mechanic_6", UUID.randomUUID(), new HashSet<>());
-        SparePart interior1 = new SparePart(new Cost(0.0), SparePartCategory.INTERIOR, "leather", UUID.randomUUID(), new HashSet<>());
+        SparePart rudder1 = new SparePart(new Cost(0.0), SparePartCategory.RUDDER, "simple", new HashSet<>());
+        SparePart wheels1 = new SparePart(new Cost(0.0), SparePartCategory.WHEELS, "17_STANDARD", new HashSet<>());
+        SparePart transmission1 = new SparePart(new Cost(0.0), SparePartCategory.TRANSMISSION, "mechanic_6", new HashSet<>());
+        SparePart interior1 = new SparePart(new Cost(0.0), SparePartCategory.INTERIOR, "leather", new HashSet<>());
 
         CarModel carModel1 = new CarModelBuilder()
                 .withBrand("BMW")
@@ -83,15 +83,15 @@ public class FilterCarsServiceTests {
         Set<CarModel> compatibleModels = new HashSet<CarModel>();
         compatibleModels.add(carModel1);
 
-        SparePart rudder2 = new SparePart(new Cost(100000.0), SparePartCategory.RUDDER, "simple", UUID.randomUUID(), compatibleModels);
-        SparePart wheels2 = new SparePart(new Cost(100000.0), SparePartCategory.WHEELS, "17_STANDARD", UUID.randomUUID(), compatibleModels);
-        SparePart transmission2 = new SparePart(new Cost(100000.0), SparePartCategory.TRANSMISSION, "automatic_6", UUID.randomUUID(), compatibleModels);
-        SparePart interior2 = new SparePart(new Cost(100000.0), SparePartCategory.INTERIOR, "leather", UUID.randomUUID(), compatibleModels);
+        SparePart rudder2 = new SparePart(new Cost(100000.0), SparePartCategory.RUDDER, "simple", compatibleModels);
+        SparePart wheels2 = new SparePart(new Cost(100000.0), SparePartCategory.WHEELS, "17_STANDARD", compatibleModels);
+        SparePart transmission2 = new SparePart(new Cost(100000.0), SparePartCategory.TRANSMISSION, "automatic_6", compatibleModels);
+        SparePart interior2 = new SparePart(new Cost(100000.0), SparePartCategory.INTERIOR, "leather", compatibleModels);
 
         car1 = new CarBuilder()
                 .withCarModel(carModel1)
                 .withCarTarget(CarTarget.FREE)
-                .withColor(new Color(10, 20, 30))
+                .withColor(CarColor.BLUE)
                 .withFuel(Fuel.DIESEL)
                 .withId(UUID.randomUUID())
                 .withVehicleDrive(VehicleDrive.FULL)
@@ -99,7 +99,7 @@ public class FilterCarsServiceTests {
         car2 = new CarBuilder()
                 .withCarModel(carModel1)
                 .withCarTarget(CarTarget.PRODUCTION)
-                .withColor(new Color(0, 255, 0))
+                .withColor(CarColor.GREEN)
                 .withFuel(Fuel.DIESEL)
                 .withId(UUID.randomUUID())
                 .withVehicleDrive(VehicleDrive.BACK)
@@ -108,7 +108,7 @@ public class FilterCarsServiceTests {
         car3 = new CarBuilder()
                 .withCarModel(carModel1)
                 .withCarTarget(CarTarget.TEST_DRIVE)
-                .withColor(new Color(200, 200, 200))
+                .withColor(CarColor.BLACK)
                 .withFuel(Fuel.DIESEL)
                 .withId(UUID.randomUUID())
                 .withVehicleDrive(VehicleDrive.FRONT)
@@ -120,7 +120,7 @@ public class FilterCarsServiceTests {
         car4 = new CarBuilder()
                 .withCarModel(carModel2)
                 .withCarTarget(CarTarget.TEST_DRIVE)
-                .withColor(new Color(255, 0, 100))
+                .withColor(CarColor.PINK)
                 .withFuel(Fuel.ELECTRICITY)
                 .withId(UUID.randomUUID())
                 .withVehicleDrive(VehicleDrive.FRONT)
@@ -129,7 +129,7 @@ public class FilterCarsServiceTests {
         car5 = new CarBuilder()
                 .withCarModel(carModel3)
                 .withCarTarget(CarTarget.TEST_DRIVE)
-                .withColor(new Color(200, 100, 100))
+                .withColor(CarColor.PURPLE)
                 .withFuel(Fuel.ELECTRICITY)
                 .withId(UUID.randomUUID())
                 .withVehicleDrive(VehicleDrive.FRONT)
@@ -396,13 +396,13 @@ public class FilterCarsServiceTests {
     @Test
     public void shouldFilterByColorSuccess(){
         // Arrange
-        List<Color> colors = new ArrayList<>();
-        colors.add(new Color(10, 20, 30));
-        colors.add(new Color(0, 255, 0));
+        List<CarColor> colors = new ArrayList<>();
+        colors.add(CarColor.BLUE);
+        colors.add(CarColor.BLACK);
 
         List<Car> expectedCars = new ArrayList<>();
         expectedCars.add(car1);
-        expectedCars.add(car2);
+        expectedCars.add(car3);
 
         // Act
         List<Car> result = filterCarsService.filterByColor(cars, colors);
@@ -414,7 +414,7 @@ public class FilterCarsServiceTests {
     @Test
     public void shouldFilterByColorWithoutParametersSuccess(){
         // Arrange
-        List<Color> colors = null;
+        List<CarColor> colors = null;
 
         // Act
         List<Car> result = filterCarsService.filterByColor(cars, colors);

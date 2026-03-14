@@ -9,14 +9,13 @@ import java.util.List;
 import java.util.UUID;
 
 public interface TestDrivesService {
-    void addTestDriveRequest(TestDriveRequestDTO testDriveRequestDTO);
+    TestDriveRequest saveTestDriveRequest(TestDriveRequestDTO testDriveRequestDTO);
     List<TestDriveRequest> findAllTestDriveRequests();
-    TestDriveRequest findTestDriveRequestBuId(UUID id);
+    TestDriveRequest findTestDriveRequestById(UUID id);
     void deleteTestDriveRequest(UUID id);
-    void updateTestDriveRequest(TestDriveRequestDTO testDriveRequestDTO);
-    void addCarForTestDrive(CarDTO carDTO);
+
+    Car saveCarForTestDrive(CarDTO carDTO);
     void deleteCarForTestDrive(UUID id);
     List<Car> findAllCarsForTestDrives();
-    Car findCarForTestDrive(UUID id);
-    void updateCarForTestDrive(CarDTO carDTO);
+    Car findCarForTestDriveById(UUID id);
 }

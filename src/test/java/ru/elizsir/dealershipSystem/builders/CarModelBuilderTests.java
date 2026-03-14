@@ -29,10 +29,10 @@ public class CarModelBuilderTests {
     @BeforeEach
     public void initialization(){
         id = UUID.randomUUID();
-        rudder = new SparePart(new Cost(0.0), SparePartCategory.RUDDER, "simple", UUID.randomUUID(), new HashSet<>());
-        wheels = new SparePart(new Cost(0.0), SparePartCategory.WHEELS, "17_STANDARD", UUID.randomUUID(), new HashSet<>());
-        transmission = new SparePart(new Cost(0.0), SparePartCategory.TRANSMISSION, "mechanic_6", UUID.randomUUID(), new HashSet<>());
-        interior = new SparePart(new Cost(0.0), SparePartCategory.INTERIOR, "leather", UUID.randomUUID(), new HashSet<>());
+        rudder = new SparePart(new Cost(0.0), SparePartCategory.RUDDER, "simple", new HashSet<>());
+        wheels = new SparePart(new Cost(0.0), SparePartCategory.WHEELS, "17_STANDARD", new HashSet<>());
+        transmission = new SparePart(new Cost(0.0), SparePartCategory.TRANSMISSION, "mechanic_6", new HashSet<>());
+        interior = new SparePart(new Cost(0.0), SparePartCategory.INTERIOR, "leather", new HashSet<>());
     }
 
 
@@ -78,7 +78,6 @@ public class CarModelBuilderTests {
                 .withBody(Body.SEDAN)
                 .withCost(new Cost(8000000.0))
                 .withEngineCapacity(new EngineCapacity(40))
-                .withPower(new Power(300))
                 .withInterior(interior)
                 .withRudder(rudder)
                 .withTransmission(transmission)

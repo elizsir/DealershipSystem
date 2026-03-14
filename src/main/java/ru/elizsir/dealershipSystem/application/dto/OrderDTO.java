@@ -11,5 +11,7 @@ public class OrderDTO{
     UUID carId;
     UUID orderId;
     String state;
-    String target;
+    String createdAt;
+    String updatedAt;
+    boolean isDeleted;
 }

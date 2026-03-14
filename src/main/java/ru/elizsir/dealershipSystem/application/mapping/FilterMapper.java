@@ -4,10 +4,7 @@ import lombok.AllArgsConstructor;
 import org.modelmapper.ModelMapper;
 import ru.elizsir.dealershipSystem.application.contracts.models.FilterParameters;
 import ru.elizsir.dealershipSystem.application.dto.CarFilterDTO;
-import ru.elizsir.dealershipSystem.domain.enums.Body;
-import ru.elizsir.dealershipSystem.domain.enums.CarTarget;
-import ru.elizsir.dealershipSystem.domain.enums.Fuel;
-import ru.elizsir.dealershipSystem.domain.enums.VehicleDrive;
+import ru.elizsir.dealershipSystem.domain.enums.*;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Cost;
 import ru.elizsir.dealershipSystem.domain.valueObjects.EngineCapacity;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Power;
@@ -31,7 +28,7 @@ public class FilterMapper {
         EngineCapacity maxEngineCapacity = carFilterDTO.getMaxEngineCapacity() != null ? modelMapper.map(carFilterDTO.getMaxEngineCapacity(), EngineCapacity.class) : new EngineCapacity(Integer.MAX_VALUE);
         List<VehicleDrive> vehicleDrives = carFilterDTO.getVehicleDrives() != null ? carFilterDTO.getVehicleDrives().stream().map(vehicleDrive -> modelMapper.map(vehicleDrive, VehicleDrive.class)).collect(Collectors.toList()) : null;
         List<CarTarget> targets = carFilterDTO.getTargets() != null ?  carFilterDTO.getTargets().stream().map(target -> modelMapper.map(target, CarTarget.class)).collect(Collectors.toList()) : null;
-        List<Color> colors = carFilterDTO.getColors() != null ?  carFilterDTO.getColors().stream().map(color -> modelMapper.map(color, Color.class)).collect(Collectors.toList()) : null;
+        List<CarColor> colors = carFilterDTO.getColors() != null ?  carFilterDTO.getColors().stream().map(color -> modelMapper.map(color, CarColor.class)).collect(Collectors.toList()) : null;
 
         return new FilterParameters(
                 minCost,

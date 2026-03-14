@@ -1,15 +1,13 @@
 package ru.elizsir.dealershipSystem.domain.entities.cars;
 
 import ru.elizsir.dealershipSystem.domain.entities.spareParts.*;
-import ru.elizsir.dealershipSystem.domain.enums.CarTarget;
-import ru.elizsir.dealershipSystem.domain.enums.Fuel;
-import ru.elizsir.dealershipSystem.domain.enums.SparePartCategory;
-import ru.elizsir.dealershipSystem.domain.enums.VehicleDrive;
+import ru.elizsir.dealershipSystem.domain.enums.*;
 import ru.elizsir.dealershipSystem.domain.exceptions.DomainValidationException;
 import ru.elizsir.dealershipSystem.domain.exceptions.IncompatibleComponentException;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Cost;
 
 import java.awt.*;
+import java.time.Instant;
 import java.util.UUID;
 
 public class CarBuilder{
@@ -20,10 +18,28 @@ public class CarBuilder{
     private Cost cost = new Cost(0.0);
     private Fuel fuel = null;
     private VehicleDrive vehicleDrive = null;
-    private Color color = null;
+    private CarColor color = null;
     private CarModel carModel = null;
     private UUID id = null;
     private CarTarget target = null;
+    private Instant createdAt = null;
+    private Instant updatedAt = null;
+    private boolean isDeleted = false;
+
+    public CarBuilder withCreatedAt(Instant time){
+        createdAt = time;
+        return this;
+    }
+
+    public CarBuilder withUpdatedAt(Instant time){
+        updatedAt = time;
+        return this;
+    }
+
+    public CarBuilder withIsDeleted(boolean deleted){
+        isDeleted = deleted;
+        return this;
+    }
 
     public CarBuilder withCarTarget(CarTarget newTarget){
         target = newTarget;
@@ -45,7 +61,7 @@ public class CarBuilder{
         return this;
     }
 
-    public CarBuilder withColor(Color newColor){
+    public CarBuilder withColor(CarColor newColor){
         color = newColor;
         return this;
     }
@@ -155,9 +171,23 @@ public class CarBuilder{
 
     public Car build(){
         if (interior != null && rudder != null && transmission != null && wheels != null && fuel != null && vehicleDrive != null && color != null && carModel != null && target != null) {
-            return new Car(carModel, fuel, vehicleDrive, id, target, cost, color, wheels, transmission, rudder, interior);
+            return Car.builder()
+                    .isDeleted(isDeleted)
+                    .id(id)
+                    .createdAt(createdAt)
+                    .carModel(carModel)
+                    .color(color)
+                    .cost(cost)
+                    .fuel(fuel)
+                    .interior(interior)
+                    .rudder(rudder)
+                    .target(target)
+                    .transmission(transmission)
+                    .vehicleDrive(vehicleDrive)
+                    .updatedAt(updatedAt)
+                    .wheels(wheels)
+                    .build();
         }
-
         throw new DomainValidationException("Not all necessary components for the car have been selected");
     }
 }

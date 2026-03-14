@@ -4,37 +4,67 @@ import ru.elizsir.dealershipSystem.domain.entities.testDrive.TestDriveRequest;
 import ru.elizsir.dealershipSystem.domain.exceptions.SearchException;
 import ru.elizsir.dealershipSystem.domain.storages.TestDrivesStorage;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 public class InMemoryTestDrives implements TestDrivesStorage {
-    private List<TestDriveRequest> testDrives;
+    private Map<UUID, TestDriveRequest> testDrives;
 
-    @Override
-    public void add(TestDriveRequest request) {
-        testDrives.add(request);
-    }
+    /*@Override*/
+    public TestDriveRequest save(TestDriveRequest request) {
+        if (request.getId() == null){
+            TestDriveRequest newRequest = TestDriveRequest.builder()
+                    .car(request.getCar())
+                    .id(UUID.randomUUID())
+                    .client(request.getClient())
+                    .createdAt(Instant.now())
+                    .startTime(request.getStartTime())
+                    .build();
 
-    @Override
-    public void delete(UUID id) {
-        if (!testDrives.removeIf(testDriveRequest -> testDriveRequest.getId() == id)){
-            throw new SearchException("This test drive request is not found");
+            testDrives.put(newRequest.getId(), newRequest);
+            return newRequest;
+        } else{
+            TestDriveRequest newRequest = TestDriveRequest.builder()
+                    .car(request.getCar())
+                    .id(UUID.randomUUID())
+                    .client(request.getClient())
+                    .createdAt(request.getCreatedAt())
+                    .updatedAt(Instant.now())
+                    .isDeleted(request.isDeleted())
+                    .startTime(request.getStartTime())
+                    .build();
+
+            testDrives.put(newRequest.getId(), newRequest);
+            return newRequest;
         }
     }
 
     @Override
-    public TestDriveRequest findById(UUID id) {
-        for (TestDriveRequest request : testDrives){
-            if (request.getId() == id){
-                return request;
+    public void deleteById(UUID id) {
+        for (TestDriveRequest request : testDrives.values()){
+            if (request.getId() == id && !request.isDeleted()){
+                request.setDeleted(true);
+                return;
+            }
+        }
+    }
+
+    @Override
+    public Optional<TestDriveRequest> findById(UUID id) {
+        for (TestDriveRequest request : testDrives.values()){
+            if (request.getId() == id && !request.isDeleted()){
+                return Optional.of(request);
             }
         }
 
-        throw new SearchException("This test drive request is not found");
+        return Optional.empty();
     }
 
     @Override
     public List<TestDriveRequest> findAll() {
-        return testDrives;
+        return testDrives.values().stream().filter(request -> !request.isDeleted()).toList();
     }
 }

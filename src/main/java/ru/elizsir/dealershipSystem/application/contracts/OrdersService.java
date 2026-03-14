@@ -7,20 +7,16 @@ import java.util.List;
 import java.util.UUID;
 
 public interface OrdersService {
-    void addOrderStock(OrderDTO orderDTO);
-    void addOrderProduction(OrderDTO orderDTO);
+    Order saveOrder(OrderDTO orderDTO);
     List<Order> findAllOrderStock();
     List<Order> findAllOrderProduction();
     List<Order> findAllOrders();
-    Order findById(UUID id);
     Order findOrderById(UUID id);
     void deleteOrder(UUID id);
-    void updateOrderStock(OrderDTO orderDTO);
-    void updateOrderProduction(OrderDTO orderDTO);
-    void approveOrder(UUID orderId);
-    void awaitPaymentOrder(UUID orderId);
-    void cancelOrder(UUID orderId);
-    void completeOrder(UUID orderId);
-    void payOrder(UUID orderId);
-    void readyOrder(UUID orderId);
+    Order approveOrder(UUID orderId);
+    Order awaitPaymentOrder(UUID orderId);
+    Order cancelOrder(UUID orderId);
+    Order completeOrder(UUID orderId);
+    Order payOrder(UUID orderId);
+    Order readyOrder(UUID orderId);
 }

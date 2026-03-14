@@ -17,4 +17,7 @@ public class CarModelDTO{
     UUID interiorId;
     UUID carModelId;
     Double baseCost;
+    String createdAt;
+    String updatedAt;
+    boolean isDeleted;
 }

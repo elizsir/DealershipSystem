@@ -4,37 +4,69 @@ import ru.elizsir.dealershipSystem.domain.entities.spareParts.SparePart;
 import ru.elizsir.dealershipSystem.domain.exceptions.SearchException;
 import ru.elizsir.dealershipSystem.domain.storages.SparePartsStorage;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 public class InMemorySpareParts implements SparePartsStorage {
-    private List<SparePart> spareParts;
+    private Map<UUID, SparePart> spareParts;
 
     @Override
-    public void add(SparePart sparePart) {
-        spareParts.add(sparePart);
-    }
+    public SparePart save(SparePart sparePart) {
+        if (sparePart.getId() == null) {
+            SparePart newSparePart = SparePart.builder()
+                    .createdAt(Instant.now())
+                    .id(UUID.randomUUID())
+                    .category(sparePart.getCategory())
+                    .compatibleModels(sparePart.getCompatibleModels())
+                    .cost(sparePart.getCost())
+                    .model(sparePart.getModel())
+                    .build();
 
-    @Override
-    public void delete(UUID id) {
-        if (!spareParts.removeIf(sparePart -> sparePart.getId() == id)){
-            throw new SearchException("This spare part is not found");
+            spareParts.put(newSparePart.getId(), newSparePart);
+            return newSparePart;
+        } else{
+            SparePart newSparePart = SparePart.builder()
+                    .createdAt(sparePart.getCreatedAt())
+                    .updatedAt(Instant.now())
+                    .isDeleted(sparePart.isDeleted())
+                    .id(UUID.randomUUID())
+                    .category(sparePart.getCategory())
+                    .compatibleModels(sparePart.getCompatibleModels())
+                    .cost(sparePart.getCost())
+                    .model(sparePart.getModel())
+                    .build();
+
+            spareParts.put(newSparePart.getId(), newSparePart);
+            return newSparePart;
         }
     }
 
     @Override
-    public SparePart findByID(UUID id) {
-        for (SparePart sparePart : spareParts){
-            if (sparePart.getId() == id){
-                return sparePart;
+    public void deleteById(UUID id) {
+        for (SparePart sparePart : spareParts.values()){
+            if (sparePart.getId() == id && !sparePart.isDeleted()){
+                sparePart.setDeleted(true);
+                return;
+            }
+        }
+    }
+
+    @Override
+    public Optional<SparePart> findById(UUID id) {
+        for (SparePart sparePart : spareParts.values()){
+            if (sparePart.getId() == id && !sparePart.isDeleted()){
+                return Optional.of(sparePart);
             }
         }
 
-        throw new SearchException("This spare part is not found");
+        return Optional.empty();
     }
 
     @Override
     public List<SparePart> findAll() {
-        return spareParts;
+        return spareParts.values().stream().filter(sparePart -> !sparePart.isDeleted()).toList();
     }
 }

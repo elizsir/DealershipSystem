@@ -11,4 +11,7 @@ public class TestDriveRequestDTO {
     UUID carId;
     LocalDateTime startTime;
     UUID requestId;
+    String createdAt;
+    String updatedAt;
+    boolean isDeleted;
 }

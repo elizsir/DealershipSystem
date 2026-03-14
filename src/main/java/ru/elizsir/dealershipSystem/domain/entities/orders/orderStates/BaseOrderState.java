@@ -1,8 +1,11 @@
 package ru.elizsir.dealershipSystem.domain.entities.orders.orderStates;
 
+import lombok.Getter;
 import ru.elizsir.dealershipSystem.domain.entities.orders.Order;
 
+@Getter
 public abstract class BaseOrderState{
+    protected String stateName;
 
     public void approve(Order carOrder){
         throw new IllegalStateException("Order is not in the Created status");

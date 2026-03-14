@@ -19,5 +19,8 @@ public class CarFilterDTO {
     List<String> vehicleDrives;
     List<String> transmissions;
     List<String> targets;
-    List<Integer> colors;
+    List<String> colors;
+    String createdAt;
+    String updatedAt;
+    boolean isDeleted;
 }

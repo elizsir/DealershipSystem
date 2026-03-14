@@ -11,6 +11,9 @@ import ru.elizsir.dealershipSystem.domain.valueObjects.Cost;
 import ru.elizsir.dealershipSystem.domain.valueObjects.EngineCapacity;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Power;
 
+import java.time.Instant;
+import java.util.UUID;
+
 @AllArgsConstructor
 public class CarModelMapper {
     private final ModelMapper modelMapper;
@@ -20,12 +23,15 @@ public class CarModelMapper {
         Power power = modelMapper.map(carModelDTO.getPower(), Power.class);
         EngineCapacity engineCapacity = modelMapper.map(carModelDTO.getEngineCapacity(), EngineCapacity.class);
         Cost baseCost = modelMapper.map(carModelDTO.getBaseCost(), Cost.class);
+        Instant createdAt = modelMapper.map(carModelDTO.getCreatedAt(), Instant.class);
+        Instant updatedAt = modelMapper.map(carModelDTO.getUpdatedAt(), Instant.class);
+        boolean isDeleted = modelMapper.map(carModelDTO.isDeleted(), boolean.class);
+        UUID id = modelMapper.map(carModelDTO.getCarModelId(), UUID.class);
 
         return new CarModelBuilder()
                 .withBody(body)
                 .withBrand(carModelDTO.getBrand())
                 .withCost(baseCost)
-                .withId(carModelDTO.getCarModelId())
                 .withInterior(interior)
                 .withEngineCapacity(engineCapacity)
                 .withModel(carModelDTO.getModel())
@@ -33,6 +39,10 @@ public class CarModelMapper {
                 .withTransmission(transmission)
                 .withWheels(wheels)
                 .withPower(power)
+                .withIsDeleted(isDeleted)
+                .withUpdatedAt(updatedAt)
+                .withCreatedAt(createdAt)
+                .withId(id)
                 .build();
     }
 
@@ -48,6 +58,9 @@ public class CarModelMapper {
                 carModel.getRudder().getId(),
                 carModel.getInterior().getId(),
                 carModel.getId(),
-                carModel.getBaseCost().getCost());
+                carModel.getBaseCost().getCost(),
+                carModel.getCreatedAt().toString(),
+                carModel.getUpdatedAt().toString(),
+                carModel.isDeleted());
     }
 }

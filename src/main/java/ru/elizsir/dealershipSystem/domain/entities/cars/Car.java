@@ -2,27 +2,27 @@ package ru.elizsir.dealershipSystem.domain.entities.cars;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.experimental.SuperBuilder;
+import ru.elizsir.dealershipSystem.domain.entities.BaseEntity;
 import ru.elizsir.dealershipSystem.domain.entities.spareParts.SparePart;
+import ru.elizsir.dealershipSystem.domain.enums.CarColor;
 import ru.elizsir.dealershipSystem.domain.enums.CarTarget;
 import ru.elizsir.dealershipSystem.domain.enums.Fuel;
 import ru.elizsir.dealershipSystem.domain.enums.VehicleDrive;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Cost;
 
-import java.awt.*;
-import java.util.UUID;
-
 @Getter
 @AllArgsConstructor
-public class Car {
-    private final CarModel carModel;
-    private final Fuel fuel;
-    private final VehicleDrive vehicleDrive;
-    private final UUID id;
-    private final CarTarget target;
+@SuperBuilder
+public class Car extends BaseEntity {
+    private CarModel carModel;
+    private Fuel fuel;
+    private VehicleDrive vehicleDrive;
+    private CarTarget target;
     private Cost cost;
-    private Color color;
-    private final SparePart wheels;
-    private final SparePart transmission;
-    private final SparePart rudder;
-    private final SparePart interior;
+    private CarColor color;
+    private SparePart wheels;
+    private SparePart transmission;
+    private SparePart rudder;
+    private SparePart interior;
 }

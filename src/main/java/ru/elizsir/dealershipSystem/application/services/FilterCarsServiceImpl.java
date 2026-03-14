@@ -3,10 +3,7 @@ package ru.elizsir.dealershipSystem.application.services;
 import lombok.AllArgsConstructor;
 import ru.elizsir.dealershipSystem.application.contracts.FilterCarsService;
 import ru.elizsir.dealershipSystem.domain.entities.cars.Car;
-import ru.elizsir.dealershipSystem.domain.enums.Body;
-import ru.elizsir.dealershipSystem.domain.enums.CarTarget;
-import ru.elizsir.dealershipSystem.domain.enums.Fuel;
-import ru.elizsir.dealershipSystem.domain.enums.VehicleDrive;
+import ru.elizsir.dealershipSystem.domain.enums.*;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Cost;
 import ru.elizsir.dealershipSystem.domain.valueObjects.EngineCapacity;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Power;
@@ -122,7 +119,7 @@ public class FilterCarsServiceImpl implements FilterCarsService {
     }
 
     @Override
-    public List<Car> filterByColor(List<Car> cars, List<Color> colors){
+    public List<Car> filterByColor(List<Car> cars, List<CarColor> colors){
 
         if (colors == null){
             return cars;

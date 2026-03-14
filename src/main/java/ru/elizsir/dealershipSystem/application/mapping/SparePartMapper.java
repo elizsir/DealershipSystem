@@ -8,6 +8,7 @@ import ru.elizsir.dealershipSystem.domain.entities.spareParts.SparePart;
 import ru.elizsir.dealershipSystem.domain.enums.SparePartCategory;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Cost;
 
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -19,8 +20,21 @@ public class SparePartMapper {
     public SparePart toModel(SparePartDTO sparePartDTO, Set<CarModel> compatibleModels){
         Cost cost = modelMapper.map(sparePartDTO.getCost(), Cost.class);
         SparePartCategory sparePartCategory = modelMapper.map(sparePartDTO.getModel(), SparePartCategory.class);
+        UUID id = sparePartDTO.getSparePartId();
+        Instant createdAt = modelMapper.map(sparePartDTO.getCreatedAt(), Instant.class);
+        Instant updatedAt = modelMapper.map(sparePartDTO.getUpdatedAt(), Instant.class);
+        boolean isDeleted = modelMapper.map(sparePartDTO.isDeleted(), boolean.class);
 
-        return new SparePart(cost, sparePartCategory, sparePartDTO.getModel(), sparePartDTO.getSparePartId(), compatibleModels);
+        return SparePart.builder()
+                .updatedAt(updatedAt)
+                .id(id)
+                .isDeleted(isDeleted)
+                .createdAt(createdAt)
+                .category(sparePartCategory)
+                .compatibleModels(compatibleModels)
+                .cost(cost)
+                .model(sparePartDTO.getModel())
+                .build();
     }
 
     public SparePartDTO toDTO(SparePart sparePart){
@@ -35,6 +49,9 @@ public class SparePartMapper {
                 sparePart.getCategory().name(),
                 sparePart.getModel(),
                 sparePart.getId(),
-                uuidSet);
+                uuidSet,
+                sparePart.getCreatedAt().toString(),
+                sparePart.getUpdatedAt().toString(),
+                sparePart.isDeleted());
     }
 }

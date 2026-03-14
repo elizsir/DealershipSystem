@@ -9,22 +9,36 @@ import ru.elizsir.dealershipSystem.domain.entities.orders.orderStates.BaseOrderS
 import ru.elizsir.dealershipSystem.domain.enums.OrderTarget;
 import ru.elizsir.dealershipSystem.domain.users.User;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @AllArgsConstructor
 public class OrderMapper{
     private final ModelMapper modelMapper;
 
-    public Order toModel(OrderDTO orderDTO, User client, User carShopManager, Car car){
-        UUID id = orderDTO.getOrderId();
+    public Order toModel(OrderDTO orderDTO, User client, User carShopManager, Car car, OrderTarget target){
         BaseOrderState state = modelMapper.map(orderDTO.getState(), BaseOrderState.class);
-        OrderTarget target = modelMapper.map(orderDTO.getTarget(), OrderTarget.class);
+        Instant createdAt = modelMapper.map(orderDTO.getCreatedAt(), Instant.class);
+        Instant updatedAt = modelMapper.map(orderDTO.getUpdatedAt(), Instant.class);
+        boolean isDeleted = modelMapper.map(orderDTO.isDeleted(), boolean.class);
+        UUID id = modelMapper.map(orderDTO.getCarId(), UUID.class);
 
-        return new Order(client, carShopManager, car, id, target, state);
+        return Order.builder()
+                .id(id)
+                .createdAt(createdAt)
+                .isDeleted(isDeleted)
+                .car(car)
+                .carShopManager(carShopManager)
+                .client(client)
+                .state(state)
+                .target(target)
+                .updatedAt(updatedAt)
+                .build();
     }
 
     public OrderDTO toDTO(Order order){
         String state = modelMapper.map(order.getState(), String.class);
+        String target = modelMapper.map(order.getTarget(), String.class);
 
         return new OrderDTO(
                 order.getClient().getId(),
@@ -32,6 +46,8 @@ public class OrderMapper{
                 order.getCar().getId(),
                 order.getId(),
                 state,
-                order.getTarget().name());
+                target,
+                order.getCreatedAt().toString(),
+                order.isDeleted());
     }
 }

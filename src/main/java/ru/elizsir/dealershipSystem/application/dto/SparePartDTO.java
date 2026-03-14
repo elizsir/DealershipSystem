@@ -12,4 +12,7 @@ public class SparePartDTO {
     String model;
     UUID sparePartId;
     Set<UUID> compatibleModels;
+    String createdAt;
+    String updatedAt;
+    boolean isDeleted;
 }
