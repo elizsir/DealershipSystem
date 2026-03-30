@@ -2,7 +2,9 @@ package ru.elizsir.dealershipSystem.application.mapping;
 
 import lombok.AllArgsConstructor;
 import org.modelmapper.ModelMapper;
-import ru.elizsir.dealershipSystem.application.dto.CarModelDTO;
+import org.springframework.stereotype.Component;
+import ru.elizsir.dealershipSystem.application.dto.request.CarModelRequestDTO;
+import ru.elizsir.dealershipSystem.application.dto.response.CarModelResponseDTO;
 import ru.elizsir.dealershipSystem.domain.entities.cars.CarModel;
 import ru.elizsir.dealershipSystem.domain.entities.cars.CarModelBuilder;
 import ru.elizsir.dealershipSystem.domain.entities.spareParts.SparePart;
@@ -11,22 +13,18 @@ import ru.elizsir.dealershipSystem.domain.valueObjects.Cost;
 import ru.elizsir.dealershipSystem.domain.valueObjects.EngineCapacity;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Power;
 
-import java.time.Instant;
 import java.util.UUID;
 
+@Component
 @AllArgsConstructor
 public class CarModelMapper {
     private final ModelMapper modelMapper;
 
-    public CarModel toModel(CarModelDTO carModelDTO, SparePart wheels, SparePart interior, SparePart rudder, SparePart transmission){
+    public CarModel toModel(CarModelRequestDTO carModelDTO, SparePart wheels, SparePart interior, SparePart rudder, SparePart transmission, UUID id){
         Body body = modelMapper.map(carModelDTO.getBody(), Body.class);
         Power power = modelMapper.map(carModelDTO.getPower(), Power.class);
         EngineCapacity engineCapacity = modelMapper.map(carModelDTO.getEngineCapacity(), EngineCapacity.class);
         Cost baseCost = modelMapper.map(carModelDTO.getBaseCost(), Cost.class);
-        Instant createdAt = modelMapper.map(carModelDTO.getCreatedAt(), Instant.class);
-        Instant updatedAt = modelMapper.map(carModelDTO.getUpdatedAt(), Instant.class);
-        boolean isDeleted = modelMapper.map(carModelDTO.isDeleted(), boolean.class);
-        UUID id = modelMapper.map(carModelDTO.getCarModelId(), UUID.class);
 
         return new CarModelBuilder()
                 .withBody(body)
@@ -39,15 +37,12 @@ public class CarModelMapper {
                 .withTransmission(transmission)
                 .withWheels(wheels)
                 .withPower(power)
-                .withIsDeleted(isDeleted)
-                .withUpdatedAt(updatedAt)
-                .withCreatedAt(createdAt)
                 .withId(id)
                 .build();
     }
 
-    public CarModelDTO toDTO(CarModel carModel){
-        return new CarModelDTO(
+    public CarModelResponseDTO toDTO(CarModel carModel){
+        return new CarModelResponseDTO(
                 carModel.getBody().name(),
                 carModel.getPower().getPower(),
                 carModel.getEngineCapacity().getEngineCapacity(),

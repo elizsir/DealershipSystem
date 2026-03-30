@@ -2,37 +2,32 @@ package ru.elizsir.dealershipSystem.application.mapping;
 
 import lombok.AllArgsConstructor;
 import org.modelmapper.ModelMapper;
-import ru.elizsir.dealershipSystem.application.dto.TestDriveRequestDTO;
+import org.springframework.stereotype.Component;
+import ru.elizsir.dealershipSystem.application.dto.request.TestDriveRequestDTO;
+import ru.elizsir.dealershipSystem.application.dto.response.TestDriveResponseDTO;
 import ru.elizsir.dealershipSystem.domain.entities.cars.Car;
 import ru.elizsir.dealershipSystem.domain.entities.testDrive.TestDriveRequest;
 import ru.elizsir.dealershipSystem.domain.users.User;
 
-import java.time.Instant;
 import java.util.UUID;
 
+@Component
 @AllArgsConstructor
 public class TestDriveRequestMapper {
     private final ModelMapper modelMapper;
 
-    public TestDriveRequest toModel(TestDriveRequestDTO testDriveRequestDTO, User client, Car car){
-        Instant createdAt = modelMapper.map(testDriveRequestDTO.getCreatedAt(), Instant.class);
-        Instant updatedAt = modelMapper.map(testDriveRequestDTO.getUpdatedAt(), Instant.class);
-        boolean isDeleted = modelMapper.map(testDriveRequestDTO.isDeleted(), boolean.class);
-        UUID id = modelMapper.map(testDriveRequestDTO.getCarId(), UUID.class);
+    public TestDriveRequest toModel(TestDriveRequestDTO testDriveRequestDTO, User client, Car car, UUID id){
 
         return TestDriveRequest.builder()
-                .createdAt(createdAt)
-                .id(id)
-                .updatedAt(updatedAt)
-                .isDeleted(isDeleted)
                 .client(client)
                 .car(car)
                 .startTime(testDriveRequestDTO.getStartTime())
+                .id(id)
                 .build();
     }
 
-    public TestDriveRequestDTO toDTO(TestDriveRequest testDriveRequest){
-        return new TestDriveRequestDTO(
+    public TestDriveResponseDTO toDTO(TestDriveRequest testDriveRequest){
+        return new TestDriveResponseDTO(
                 testDriveRequest.getClient().getId(),
                 testDriveRequest.getCar().getId(),
                 testDriveRequest.getStartTime(),

@@ -1,21 +1,22 @@
 package ru.elizsir.dealershipSystem.application.contracts;
 
-import ru.elizsir.dealershipSystem.application.dto.CarDTO;
-import ru.elizsir.dealershipSystem.application.dto.TestDriveRequestDTO;
-import ru.elizsir.dealershipSystem.domain.entities.cars.Car;
-import ru.elizsir.dealershipSystem.domain.entities.testDrive.TestDriveRequest;
+import ru.elizsir.dealershipSystem.application.dto.request.CarFilterRequestDTO;
+import ru.elizsir.dealershipSystem.application.dto.request.TestDriveRequestDTO;
+import ru.elizsir.dealershipSystem.application.dto.response.CarResponseDTO;
+import ru.elizsir.dealershipSystem.application.dto.response.TestDriveResponseDTO;
 
 import java.util.List;
 import java.util.UUID;
 
 public interface TestDrivesService {
-    TestDriveRequest saveTestDriveRequest(TestDriveRequestDTO testDriveRequestDTO);
-    List<TestDriveRequest> findAllTestDriveRequests();
-    TestDriveRequest findTestDriveRequestById(UUID id);
-    void deleteTestDriveRequest(UUID id);
+    TestDriveResponseDTO saveTestDriveRequest(UUID id, TestDriveRequestDTO testDriveRequestDTO);
+    void deleteTestDriveRequestById(UUID id);
+    TestDriveResponseDTO restoreTestDriveRequestById(UUID id);
+    List<TestDriveResponseDTO> findAllTestDriveRequests();
+    TestDriveResponseDTO findTestDriveRequestById(UUID id);
 
-    Car saveCarForTestDrive(CarDTO carDTO);
-    void deleteCarForTestDrive(UUID id);
-    List<Car> findAllCarsForTestDrives();
-    Car findCarForTestDriveById(UUID id);
+    CarResponseDTO saveCarForTestDrive(UUID id);
+    void deleteCarForTestDriveById(UUID id);
+    List<CarResponseDTO> findAllCarsForTestDrives(CarFilterRequestDTO carFilterDTO);
+    CarResponseDTO findCarForTestDriveById(UUID id);
 }

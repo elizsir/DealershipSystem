@@ -74,7 +74,7 @@ public class CarBuilderTests {
         // Act
         Car car = assertDoesNotThrow(() ->new CarBuilder()
                 .withCarModel(carModel)
-                .withCarTarget(CarTarget.FREE)
+                .withCarTarget(CarTarget.STOCK)
                 .withColor(CarColor.BLUE)
                 .withFuel(Fuel.DIESEL)
                 .withId(id)
@@ -83,7 +83,7 @@ public class CarBuilderTests {
 
         // Assert
         assertEquals(carModel, car.getCarModel());
-        assertEquals(CarTarget.FREE, car.getTarget());
+        assertEquals(CarTarget.STOCK, car.getTarget());
         assertEquals(CarColor.BLUE, car.getColor());
         assertEquals(Fuel.DIESEL, car.getFuel());
         assertEquals(id, car.getId());
@@ -102,7 +102,7 @@ public class CarBuilderTests {
         // Act
         DomainValidationException car = assertThrows(DomainValidationException.class, () ->new CarBuilder()
                 .withCarModel(carModel)
-                .withCarTarget(CarTarget.FREE)
+                .withCarTarget(CarTarget.STOCK)
                 .withColor(CarColor.BLUE)
                 .withFuel(Fuel.DIESEL)
                 .withId(id)
@@ -115,7 +115,7 @@ public class CarBuilderTests {
         // Act
         DomainValidationException car = assertThrows(DomainValidationException.class, () ->new CarBuilder()
                 .withCarModel(carModel)
-                .withCarTarget(CarTarget.FREE)
+                .withCarTarget(CarTarget.STOCK)
                 .withColor(CarColor.BLUE)
                 .withFuel(Fuel.DIESEL)
                 .withId(id)
@@ -133,7 +133,7 @@ public class CarBuilderTests {
         // Act
         IncompatibleComponentException car = assertThrows(IncompatibleComponentException.class, () ->new CarBuilder()
                 .withCarModel(carModel)
-                .withCarTarget(CarTarget.FREE)
+                .withCarTarget(CarTarget.STOCK)
                 .withColor(CarColor.BLUE)
                 .withFuel(Fuel.DIESEL)
                 .withId(id)
@@ -150,7 +150,7 @@ public class CarBuilderTests {
 
         // Act
         DomainValidationException car = assertThrows(DomainValidationException.class, () ->new CarBuilder()
-                .withCarTarget(CarTarget.FREE)
+                .withCarTarget(CarTarget.STOCK)
                 .withColor(CarColor.BLUE)
                 .withFuel(Fuel.DIESEL)
                 .withId(id)
@@ -169,7 +169,7 @@ public class CarBuilderTests {
         // Act
         Car car = assertDoesNotThrow(() ->new CarBuilder()
                 .withCarModel(carModel)
-                .withCarTarget(CarTarget.FREE)
+                .withCarTarget(CarTarget.STOCK)
                 .withColor(CarColor.BLUE)
                 .withFuel(Fuel.DIESEL)
                 .withId(id)
@@ -182,7 +182,7 @@ public class CarBuilderTests {
 
         // Assert
         assertEquals(carModel, car.getCarModel());
-        assertEquals(CarTarget.FREE, car.getTarget());
+        assertEquals(CarTarget.STOCK, car.getTarget());
         assertEquals(CarColor.BLUE, car.getColor());
         assertEquals(Fuel.DIESEL, car.getFuel());
         assertEquals(id, car.getId());

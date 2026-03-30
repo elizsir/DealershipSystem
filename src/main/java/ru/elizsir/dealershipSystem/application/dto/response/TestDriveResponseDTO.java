@@ -1,4 +1,4 @@
-package ru.elizsir.dealershipSystem.application.dto;
+package ru.elizsir.dealershipSystem.application.dto.response;
 
 import lombok.Value;
 
@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Value
-public class TestDriveRequestDTO {
+public class TestDriveResponseDTO {
     UUID clientId;
     UUID carId;
     LocalDateTime startTime;

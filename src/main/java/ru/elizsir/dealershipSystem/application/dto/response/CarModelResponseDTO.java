@@ -1,11 +1,11 @@
-package ru.elizsir.dealershipSystem.application.dto;
+package ru.elizsir.dealershipSystem.application.dto.response;
 
 import lombok.Value;
 
 import java.util.UUID;
 
 @Value
-public class CarModelDTO{
+public class CarModelResponseDTO{
     String body;
     int power;
     int engineCapacity;

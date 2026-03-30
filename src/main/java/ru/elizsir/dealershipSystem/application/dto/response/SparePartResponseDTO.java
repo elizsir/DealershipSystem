@@ -1,4 +1,4 @@
-package ru.elizsir.dealershipSystem.application.dto;
+package ru.elizsir.dealershipSystem.application.dto.response;
 
 import lombok.Value;
 
@@ -6,7 +6,7 @@ import java.util.Set;
 import java.util.UUID;
 
 @Value
-public class SparePartDTO {
+public class SparePartResponseDTO {
     Double cost;
     String category;
     String model;

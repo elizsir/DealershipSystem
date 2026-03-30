@@ -7,12 +7,11 @@ import ru.elizsir.dealershipSystem.domain.valueObjects.Cost;
 import ru.elizsir.dealershipSystem.domain.valueObjects.EngineCapacity;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Power;
 
-import java.awt.*;
 import java.util.List;
 
 @AllArgsConstructor
 @Getter
-public class FilterParameters {
+public class CarFilterParameters {
     private Cost minCost;
     private Cost maxCost;
     private List<String> brands;

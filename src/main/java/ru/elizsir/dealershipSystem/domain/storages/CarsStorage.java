@@ -1,14 +1,11 @@
 package ru.elizsir.dealershipSystem.domain.storages;
 
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.stereotype.Repository;
 import ru.elizsir.dealershipSystem.domain.entities.cars.Car;
 
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
-public interface CarsStorage{
-    Car save(Car car);
-    void deleteById(UUID id);
-    Optional<Car> findById(UUID id);
-    List<Car> findAll();
-}
+@Repository
+public interface CarsStorage extends JpaRepository<Car, UUID>, JpaSpecificationExecutor<Car> { }

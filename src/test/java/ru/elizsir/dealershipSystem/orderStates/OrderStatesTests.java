@@ -7,6 +7,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.elizsir.dealershipSystem.domain.entities.orders.Order;
 import ru.elizsir.dealershipSystem.domain.entities.orders.orderStates.*;
+import ru.elizsir.dealershipSystem.domain.exceptions.DomainValidationException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +42,7 @@ public class OrderStatesTests {
             if (state instanceof CreatedOrderState){
                 assertDoesNotThrow(() -> state.approve(order));
             } else{
-                IllegalStateException exception = assertThrows(IllegalStateException.class, () -> state.approve(order));
+                DomainValidationException exception = assertThrows(DomainValidationException.class, () -> state.approve(order));
             }
         }
     }
@@ -53,7 +54,7 @@ public class OrderStatesTests {
             if (state instanceof ApprovedOrderState){
                 assertDoesNotThrow(() -> state.awaitPayment(order));
             } else{
-                IllegalStateException exception = assertThrows(IllegalStateException.class, () -> state.awaitPayment(order));
+                DomainValidationException exception = assertThrows(DomainValidationException.class, () -> state.awaitPayment(order));
             }
         }
     }
@@ -65,7 +66,7 @@ public class OrderStatesTests {
             if (state instanceof CreatedOrderState || state instanceof ApprovedOrderState || state instanceof AwaitPaymentOrderState){
                 assertDoesNotThrow(() -> state.cancel(order));
             } else{
-                IllegalStateException exception = assertThrows(IllegalStateException.class, () -> state.cancel(order));
+                DomainValidationException exception = assertThrows(DomainValidationException.class, () -> state.cancel(order));
             }
         }
     }
@@ -77,7 +78,7 @@ public class OrderStatesTests {
             if (state instanceof AwaitPaymentOrderState){
                 assertDoesNotThrow(() -> state.pay(order));
             } else{
-                IllegalStateException exception = assertThrows(IllegalStateException.class, () -> state.pay(order));
+                DomainValidationException exception = assertThrows(DomainValidationException.class, () -> state.pay(order));
             }
         }
     }
@@ -89,7 +90,7 @@ public class OrderStatesTests {
             if (state instanceof PaidOrderState){
                 assertDoesNotThrow(() -> state.ready(order));
             } else{
-                IllegalStateException exception = assertThrows(IllegalStateException.class, () -> state.ready(order));
+                DomainValidationException exception = assertThrows(DomainValidationException.class, () -> state.ready(order));
             }
         }
     }
@@ -101,7 +102,7 @@ public class OrderStatesTests {
             if (state instanceof ReadyOrderState){
                 assertDoesNotThrow(() -> state.complete(order));
             } else{
-                IllegalStateException exception = assertThrows(IllegalStateException.class, () -> state.complete(order));
+                DomainValidationException exception = assertThrows(DomainValidationException.class, () -> state.complete(order));
             }
         }
     }

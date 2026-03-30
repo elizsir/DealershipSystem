@@ -1,7 +1,9 @@
 package ru.elizsir.dealershipSystem.domain.entities.spareParts;
 
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import ru.elizsir.dealershipSystem.domain.entities.BaseEntity;
 import ru.elizsir.dealershipSystem.domain.entities.cars.CarModel;
@@ -13,10 +15,24 @@ import java.util.Set;
 @AllArgsConstructor
 @Getter
 @SuperBuilder
+@Entity
+@NoArgsConstructor
+@Table(name = "spare_parts")
 public class SparePart extends BaseEntity {
+    @Embedded
     private Cost cost;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "spare_part_category", nullable = false)
     private SparePartCategory category;
+
+    @Column(name = "model", nullable = false)
     private String model;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "spare_part_compatibility",
+            joinColumns = @JoinColumn(name = "spare_part_id", nullable = false),
+            inverseJoinColumns = @JoinColumn(name = "car_model_id", nullable = false))
     private Set<CarModel> compatibleModels;
 
     public boolean isCompatible(CarModel model){

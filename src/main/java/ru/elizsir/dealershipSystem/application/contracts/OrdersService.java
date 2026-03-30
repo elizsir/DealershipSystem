@@ -1,22 +1,23 @@
 package ru.elizsir.dealershipSystem.application.contracts;
 
-import ru.elizsir.dealershipSystem.application.dto.OrderDTO;
-import ru.elizsir.dealershipSystem.domain.entities.orders.Order;
+import ru.elizsir.dealershipSystem.application.dto.request.OrderFilterRequestDTO;
+import ru.elizsir.dealershipSystem.application.dto.request.OrderRequestDTO;
+import ru.elizsir.dealershipSystem.application.dto.response.OrderResponseDTO;
 
 import java.util.List;
 import java.util.UUID;
 
 public interface OrdersService {
-    Order saveOrder(OrderDTO orderDTO);
-    List<Order> findAllOrderStock();
-    List<Order> findAllOrderProduction();
-    List<Order> findAllOrders();
-    Order findOrderById(UUID id);
-    void deleteOrder(UUID id);
-    Order approveOrder(UUID orderId);
-    Order awaitPaymentOrder(UUID orderId);
-    Order cancelOrder(UUID orderId);
-    Order completeOrder(UUID orderId);
-    Order payOrder(UUID orderId);
-    Order readyOrder(UUID orderId);
+    OrderResponseDTO saveOrder(UUID id, OrderRequestDTO orderDTO);
+    void deleteOrderById(UUID id);
+    OrderResponseDTO restoreOrderById(UUID id);
+    List<OrderResponseDTO> findAllOrders(OrderFilterRequestDTO orderFilterDTO);
+    OrderResponseDTO findOrderById(UUID id);
+
+    OrderResponseDTO approveOrder(UUID orderId);
+    OrderResponseDTO awaitPaymentOrder(UUID orderId);
+    OrderResponseDTO cancelOrder(UUID orderId);
+    OrderResponseDTO completeOrder(UUID orderId);
+    OrderResponseDTO payOrder(UUID orderId);
+    OrderResponseDTO readyOrder(UUID orderId);
 }

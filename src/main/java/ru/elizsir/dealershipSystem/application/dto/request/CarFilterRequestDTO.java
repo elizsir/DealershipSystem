@@ -1,11 +1,11 @@
-package ru.elizsir.dealershipSystem.application.dto;
+package ru.elizsir.dealershipSystem.application.dto.request;
 
 import lombok.Value;
 
 import java.util.List;
 
 @Value
-public class CarFilterDTO {
+public class CarFilterRequestDTO {
     Double minCost;
     Double maxCost;
     List<String> brands;
@@ -20,7 +20,4 @@ public class CarFilterDTO {
     List<String> transmissions;
     List<String> targets;
     List<String> colors;
-    String createdAt;
-    String updatedAt;
-    boolean isDeleted;
 }

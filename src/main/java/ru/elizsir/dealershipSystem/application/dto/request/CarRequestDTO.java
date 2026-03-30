@@ -1,15 +1,14 @@
-package ru.elizsir.dealershipSystem.application.dto;
+package ru.elizsir.dealershipSystem.application.dto.request;
 
 import lombok.Value;
 
 import java.util.UUID;
 
 @Value
-public class CarDTO {
+public class CarRequestDTO {
     UUID carModelId;
     String fuel;
     String vehicleDrive;
-    UUID carId;
     String target;
     Double cost;
     String color;
@@ -17,7 +16,4 @@ public class CarDTO {
     UUID transmissionId;
     UUID rudderId;
     UUID interiorId;
-    String createdAt;
-    String updatedAt;
-    boolean isDeleted;
 }

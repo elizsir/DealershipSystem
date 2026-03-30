@@ -1,11 +1,11 @@
-package ru.elizsir.dealershipSystem.application.dto;
+package ru.elizsir.dealershipSystem.application.dto.response;
 
 import lombok.Value;
 
 import java.util.UUID;
 
 @Value
-public class OrderDTO{
+public class OrderResponseDTO{
     UUID clientId;
     UUID carShopManagerId;
     UUID carId;

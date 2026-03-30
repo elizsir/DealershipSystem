@@ -6,7 +6,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.elizsir.dealershipSystem.application.contracts.OrdersService;
-import ru.elizsir.dealershipSystem.application.dto.OrderDTO;
+import ru.elizsir.dealershipSystem.application.dto.request.OrderRequestDTO;
+import ru.elizsir.dealershipSystem.application.mapping.OrderFilterMapper;
 import ru.elizsir.dealershipSystem.application.mapping.OrderMapper;
 import ru.elizsir.dealershipSystem.application.services.OrdersServiceImpl;
 import ru.elizsir.dealershipSystem.domain.entities.cars.Car;
@@ -15,12 +16,11 @@ import ru.elizsir.dealershipSystem.domain.enums.CarTarget;
 import ru.elizsir.dealershipSystem.domain.enums.OrderTarget;
 import ru.elizsir.dealershipSystem.domain.enums.UserRole;
 import ru.elizsir.dealershipSystem.domain.exceptions.AddOrderException;
-import ru.elizsir.dealershipSystem.domain.exceptions.DomainValidationException;
-import ru.elizsir.dealershipSystem.domain.exceptions.SearchException;
 import ru.elizsir.dealershipSystem.domain.storages.CarsStorage;
 import ru.elizsir.dealershipSystem.domain.storages.OrdersStorage;
 import ru.elizsir.dealershipSystem.domain.storages.UsersStorage;
 import ru.elizsir.dealershipSystem.domain.users.User;
+import ru.elizsir.dealershipSystem.infrastructure.OrderSpecifications;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -28,7 +28,6 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -50,6 +49,12 @@ public class OrdersServiceTests {
 
     @Mock
     private OrderMapper orderMapper;
+
+    @Mock
+    private OrderFilterMapper orderFilterMapper;
+
+    @Mock
+    private OrderSpecifications orderSpecifications;
 
     @Mock
     private Car car;
@@ -77,144 +82,165 @@ public class OrdersServiceTests {
                 .isDeleted(false)
                 .build();
 
-        ordersService = new OrdersServiceImpl(ordersStorage, usersStorage, carsStorage, orderMapper);
+        ordersService = new OrdersServiceImpl(ordersStorage, usersStorage, carsStorage, orderMapper, orderFilterMapper, orderSpecifications);
     }
 
     @Test
     public void createOrderStockSuccess(){
         // Arrange
-        OrderDTO orderDTO = new OrderDTO(client.getId(), manager.getId(), carId, null, "created", null, null, false);
+        OrderRequestDTO orderDTO = new OrderRequestDTO(client.getId(), manager.getId(), carId);
         Order mockOrder = mock(Order.class);
 
         when(orderMapper.toModel(
-                eq(orderDTO),
-                eq(client),
-                eq(manager),
-                eq(car),
-                eq(OrderTarget.STOCK)
+                orderDTO,
+                client,
+                manager,
+                car,
+                OrderTarget.STOCK,
+                null
         )).thenReturn(mockOrder);
 
-        when(car.getTarget()).thenReturn(CarTarget.FREE);
+        UUID orderId = UUID.randomUUID();
+
+        when(mockOrder.getId()).thenReturn(orderId);
+        when(car.getTarget()).thenReturn(CarTarget.STOCK);
         when(usersStorage.findById(client.getId())).thenReturn(Optional.of(client));
         when(usersStorage.findById(manager.getId())).thenReturn(Optional.of(manager));
         when(carsStorage.findById(carId)).thenReturn(Optional.of(car));
+        when(ordersStorage.findById(orderId)).thenReturn(Optional.of(mockOrder));
+        when(ordersStorage.save(mockOrder)).thenReturn(mockOrder);
 
         // Act and Assert
-        assertDoesNotThrow(() -> ordersService.saveOrder(orderDTO));
+        assertDoesNotThrow(() -> ordersService.saveOrder(null, orderDTO));
     }
 
     @Test
     public void createOrderStockWithoutClientFailure(){
         // Arrange
-        OrderDTO orderDTO = new OrderDTO(client.getId(), manager.getId(), carId, null, "created", null, null, false);
+        OrderRequestDTO orderDTO = new OrderRequestDTO(client.getId(), manager.getId(), carId);
         when(usersStorage.findById(client.getId())).thenReturn(Optional.of(manager));
 
         // Act and Assert
-        SearchException exception = assertThrows(SearchException.class, () -> ordersService.saveOrder(orderDTO));
+        AddOrderException exception = assertThrows(AddOrderException.class, () -> ordersService.saveOrder(null, orderDTO));
     }
 
     @Test
     public void createOrderStockWithoutFreeCarFailure(){
         // Arrange
-        OrderDTO orderDTO = new OrderDTO(client.getId(), manager.getId(), carId, null, "created", null, null, false);
+        OrderRequestDTO orderDTO = new OrderRequestDTO(client.getId(), manager.getId(), carId);
         when(car.getTarget()).thenReturn(CarTarget.TEST_DRIVE);
         when(usersStorage.findById(client.getId())).thenReturn(Optional.of(client));
         when(usersStorage.findById(manager.getId())).thenReturn(Optional.of(manager));
         when(carsStorage.findById(carId)).thenReturn(Optional.of(car));
 
         // Act and Assert
-        AddOrderException exception = assertThrows(AddOrderException.class, () -> ordersService.saveOrder(orderDTO));
+        AddOrderException exception = assertThrows(AddOrderException.class, () -> ordersService.saveOrder(null, orderDTO));
     }
 
     @Test
     public void createOrderProductionSuccess(){
         // Arrange
-        OrderDTO orderDTO = new OrderDTO(client.getId(), manager.getId(), carId, null, "created", null, null, false);
+        OrderRequestDTO orderDTO = new OrderRequestDTO(client.getId(), manager.getId(), carId);
         Order mockOrder = mock(Order.class);
+        UUID orderId = UUID.randomUUID();
 
         when(orderMapper.toModel(
-                eq(orderDTO),
-                eq(client),
-                eq(manager),
-                eq(car),
-                eq(OrderTarget.PRODUCTION)
+                orderDTO,
+                client,
+                manager,
+                car,
+                OrderTarget.PRODUCTION,
+                null
         )).thenReturn(mockOrder);
 
+        when(mockOrder.getId()).thenReturn(orderId);
         when(car.getTarget()).thenReturn(CarTarget.PRODUCTION);
         when(usersStorage.findById(client.getId())).thenReturn(Optional.of(client));
         when(usersStorage.findById(manager.getId())).thenReturn(Optional.of(manager));
         when(carsStorage.findById(carId)).thenReturn(Optional.of(car));
+        when(ordersStorage.findById(orderId)).thenReturn(Optional.of(mockOrder));
+        when(ordersStorage.save(mockOrder)).thenReturn(mockOrder);
 
         // Act and Assert
-        assertDoesNotThrow(() -> ordersService.saveOrder(orderDTO));
+        assertDoesNotThrow(() -> ordersService.saveOrder(null, orderDTO));
     }
 
     @Test
     public void createProductionStockWithoutClientFailure(){
         // Arrange
-        OrderDTO orderDTO = new OrderDTO(client.getId(), manager.getId(), carId, null, "created", null, null, false);
+        OrderRequestDTO orderDTO = new OrderRequestDTO(client.getId(), manager.getId(), carId);
         when(usersStorage.findById(client.getId())).thenReturn(Optional.of(manager));
 
         // Act and Assert
-        SearchException exception = assertThrows(SearchException.class, () -> ordersService.saveOrder(orderDTO));
+        AddOrderException exception = assertThrows(AddOrderException.class, () -> ordersService.saveOrder(null, orderDTO));
     }
 
     @Test
     public void createProductionStockWithoutProductionCarFailure(){
         // Arrange
-        OrderDTO orderDTO = new OrderDTO(client.getId(), manager.getId(), carId, null, "created", null, null, false);
+        OrderRequestDTO orderDTO = new OrderRequestDTO(client.getId(), manager.getId(), carId);
         when(car.getTarget()).thenReturn(CarTarget.TEST_DRIVE);
         when(usersStorage.findById(client.getId())).thenReturn(Optional.of(client));
         when(usersStorage.findById(manager.getId())).thenReturn(Optional.of(manager));
         when(carsStorage.findById(carId)).thenReturn(Optional.of(car));
 
         // Act and Assert
-        AddOrderException exception = assertThrows(AddOrderException.class, () -> ordersService.saveOrder(orderDTO));
+        AddOrderException exception = assertThrows(AddOrderException.class, () -> ordersService.saveOrder(null, orderDTO));
     }
 
     @Test
     public void updateOrderProductionSuccess(){
         // Arrange
-        OrderDTO orderDTO = new OrderDTO(client.getId(), manager.getId(), carId, null, "created", null, null, false);
+        OrderRequestDTO orderDTO = new OrderRequestDTO(client.getId(), manager.getId(), carId);
         Order mockOrder = mock(Order.class);
+        UUID orderId = UUID.randomUUID();
 
         when(orderMapper.toModel(
-                eq(orderDTO),
-                eq(client),
-                eq(manager),
-                eq(car),
-                eq(OrderTarget.PRODUCTION)
+                orderDTO,
+                client,
+                manager,
+                car,
+                OrderTarget.PRODUCTION,
+                null
         )).thenReturn(mockOrder);
 
+        when(mockOrder.getId()).thenReturn(orderId);
         when(car.getTarget()).thenReturn(CarTarget.PRODUCTION);
         when(usersStorage.findById(client.getId())).thenReturn(Optional.of(client));
         when(usersStorage.findById(manager.getId())).thenReturn(Optional.of(manager));
         when(carsStorage.findById(carId)).thenReturn(Optional.of(car));
+        when(ordersStorage.save(mockOrder)).thenReturn(mockOrder);
+        when(ordersStorage.findById(orderId)).thenReturn(Optional.of(mockOrder));
 
         // Act and Assert
-        assertDoesNotThrow(() -> ordersService.saveOrder(orderDTO));
+        assertDoesNotThrow(() -> ordersService.saveOrder(null, orderDTO));
     }
 
     @Test
     public void updateOrderStockSuccess(){
         // Arrange
-        OrderDTO orderDTO = new OrderDTO(client.getId(), manager.getId(), carId, null, "created", null, null, false);
+        OrderRequestDTO orderDTO = new OrderRequestDTO(client.getId(), manager.getId(), carId);
         Order mockOrder = mock(Order.class);
+        UUID orderId = UUID.randomUUID();
 
         when(orderMapper.toModel(
-                eq(orderDTO),
-                eq(client),
-                eq(manager),
-                eq(car),
-                eq(OrderTarget.STOCK)
+                orderDTO,
+                client,
+                manager,
+                car,
+                OrderTarget.STOCK,
+                null
         )).thenReturn(mockOrder);
 
-        when(car.getTarget()).thenReturn(CarTarget.FREE);
+        when(mockOrder.getId()).thenReturn(orderId);
+        when(car.getTarget()).thenReturn(CarTarget.STOCK);
         when(usersStorage.findById(client.getId())).thenReturn(Optional.of(client));
         when(usersStorage.findById(manager.getId())).thenReturn(Optional.of(manager));
         when(carsStorage.findById(carId)).thenReturn(Optional.of(car));
+        when(ordersStorage.save(mockOrder)).thenReturn(mockOrder);
+        when(ordersStorage.findById(orderId)).thenReturn(Optional.of(mockOrder));
 
         // Act and Assert
-        assertDoesNotThrow(() -> ordersService.saveOrder(orderDTO));
+        assertDoesNotThrow(() -> ordersService.saveOrder(null, orderDTO));
     }
 }

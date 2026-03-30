@@ -2,49 +2,44 @@ package ru.elizsir.dealershipSystem.application.mapping;
 
 import lombok.AllArgsConstructor;
 import org.modelmapper.ModelMapper;
-import ru.elizsir.dealershipSystem.application.dto.SparePartDTO;
+import org.springframework.stereotype.Component;
+import ru.elizsir.dealershipSystem.application.dto.request.SparePartRequestDTO;
+import ru.elizsir.dealershipSystem.application.dto.response.SparePartResponseDTO;
 import ru.elizsir.dealershipSystem.domain.entities.cars.CarModel;
 import ru.elizsir.dealershipSystem.domain.entities.spareParts.SparePart;
 import ru.elizsir.dealershipSystem.domain.enums.SparePartCategory;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Cost;
 
-import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
+@Component
 @AllArgsConstructor
 public class SparePartMapper {
     private final ModelMapper modelMapper;
 
-    public SparePart toModel(SparePartDTO sparePartDTO, Set<CarModel> compatibleModels){
+    public SparePart toModel(SparePartRequestDTO sparePartDTO, Set<CarModel> compatibleModels, UUID id){
         Cost cost = modelMapper.map(sparePartDTO.getCost(), Cost.class);
-        SparePartCategory sparePartCategory = modelMapper.map(sparePartDTO.getModel(), SparePartCategory.class);
-        UUID id = sparePartDTO.getSparePartId();
-        Instant createdAt = modelMapper.map(sparePartDTO.getCreatedAt(), Instant.class);
-        Instant updatedAt = modelMapper.map(sparePartDTO.getUpdatedAt(), Instant.class);
-        boolean isDeleted = modelMapper.map(sparePartDTO.isDeleted(), boolean.class);
+        SparePartCategory sparePartCategory = modelMapper.map(sparePartDTO.getCategory(), SparePartCategory.class);
 
         return SparePart.builder()
-                .updatedAt(updatedAt)
-                .id(id)
-                .isDeleted(isDeleted)
-                .createdAt(createdAt)
                 .category(sparePartCategory)
                 .compatibleModels(compatibleModels)
                 .cost(cost)
                 .model(sparePartDTO.getModel())
+                .id(id)
                 .build();
     }
 
-    public SparePartDTO toDTO(SparePart sparePart){
+    public SparePartResponseDTO toDTO(SparePart sparePart){
         Set<UUID> uuidSet = new HashSet<>();
 
         for (CarModel model : sparePart.getCompatibleModels()){
             uuidSet.add(model.getId());
         }
 
-        return new SparePartDTO(
+        return new SparePartResponseDTO(
                 sparePart.getCost().getCost(),
                 sparePart.getCategory().name(),
                 sparePart.getModel(),
