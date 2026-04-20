@@ -41,7 +41,7 @@ public class CatalogServiceImpl implements CatalogService {
     private final CarModelMapper carModelMapper;
 
     @Override
-    public CarResponseDTO saveCar(UUID id, CarRequestDTO carDTO){
+    public CarResponseDTO createCar(CarRequestDTO carDTO){
         Optional<CarModel> carModel = carModelsStorage.findById(carDTO.getCarModelId());
 
         if (carModel.isEmpty()){
@@ -53,27 +53,45 @@ public class CatalogServiceImpl implements CatalogService {
         SparePart rudder = carDTO.getRudderId() == null ? null : sparePartsStorage.findById(carDTO.getRudderId()).get();
         SparePart interior = carDTO.getInteriorId() == null ? null : sparePartsStorage.findById(carDTO.getInteriorId()).get();
 
-        Car car = carMapper.toModel(carDTO, carModel.get(), wheels, transmission, interior, rudder, id);;
+        Car car = carMapper.toModel(carDTO, carModel.get(), wheels, transmission, interior, rudder, null);;
 
-        if (id != null){
-            if (carsStorage.findById(id).isEmpty()){
-                throw new SearchException("Car not found");
-            } else{
-                car = new CarBuilder()
-                        .withId(id)
-                        .withCreatedAt(carsStorage.findById(id).get().getCreatedAt())
-                        .withIsDeleted(carsStorage.findById(id).get().isDeleted())
-                        .withCarModel(car.getCarModel())
-                        .withCarTarget(car.getTarget())
-                        .withColor(car.getColor())
-                        .withFuel(car.getFuel())
-                        .withInterior(car.getInterior())
-                        .withRudder(car.getRudder())
-                        .withTransmission(car.getTransmission())
-                        .withVehicleDrive(car.getVehicleDrive())
-                        .withWheels(car.getWheels())
-                        .build();
-            }
+        Car result = carsStorage.save(car);
+
+        return carMapper.toDTO(carsStorage.findById(result.getId()).get());
+    }
+
+    @Override
+    public CarResponseDTO updateCar(UUID id, CarRequestDTO carDTO){
+        Optional<CarModel> carModel = carModelsStorage.findById(carDTO.getCarModelId());
+
+        if (carModel.isEmpty()){
+            throw new SearchException("Car model not found");
+        }
+
+        SparePart wheels = carDTO.getWheelsId() == null ? null : sparePartsStorage.findById(carDTO.getWheelsId()).get();
+        SparePart transmission = carDTO.getTransmissionId() == null ? null : sparePartsStorage.findById(carDTO.getTransmissionId()).get();
+        SparePart rudder = carDTO.getRudderId() == null ? null : sparePartsStorage.findById(carDTO.getRudderId()).get();
+        SparePart interior = carDTO.getInteriorId() == null ? null : sparePartsStorage.findById(carDTO.getInteriorId()).get();
+
+        Car car = carMapper.toModel(carDTO, carModel.get(), wheels, transmission, interior, rudder, id);
+
+        if (carsStorage.findById(id).isEmpty()){
+            throw new SearchException("Car not found");
+        } else{
+            car = new CarBuilder()
+                    .withId(id)
+                    .withCreatedAt(carsStorage.findById(id).get().getCreatedAt())
+                    .withIsDeleted(carsStorage.findById(id).get().isDeleted())
+                    .withCarModel(car.getCarModel())
+                    .withCarTarget(car.getTarget())
+                    .withColor(car.getColor())
+                    .withFuel(car.getFuel())
+                    .withInterior(car.getInterior())
+                    .withRudder(car.getRudder())
+                    .withTransmission(car.getTransmission())
+                    .withVehicleDrive(car.getVehicleDrive())
+                    .withWheels(car.getWheels())
+                    .build();
         }
 
         Car result = carsStorage.save(car);
@@ -125,7 +143,29 @@ public class CatalogServiceImpl implements CatalogService {
     }
 
     @Override
-    public SparePartResponseDTO saveSparePart(UUID id, SparePartRequestDTO sparePartDTO){
+    public SparePartResponseDTO createSparePart(SparePartRequestDTO sparePartDTO){
+        Set<UUID> uuidCompatibleModels = sparePartDTO.getCompatibleModels();
+        Set<CarModel> compatibleModels = new HashSet<CarModel>();
+
+        for (UUID modelId : uuidCompatibleModels){
+            Optional<CarModel> carModel = carModelsStorage.findById(modelId);
+
+            if (carModel.isEmpty()){
+                throw new SearchException("Car Model not found");
+            }
+
+            compatibleModels.add(carModel.get());
+        }
+
+        SparePart sparePart = sparePartMapper.toModel(sparePartDTO, compatibleModels, null);
+
+        SparePart result = sparePartsStorage.save(sparePart);
+
+        return sparePartMapper.toDTO(sparePartsStorage.findById(result.getId()).get());
+    }
+
+    @Override
+    public SparePartResponseDTO updateSparePart(UUID id, SparePartRequestDTO sparePartDTO){
         Set<UUID> uuidCompatibleModels = sparePartDTO.getCompatibleModels();
         Set<CarModel> compatibleModels = new HashSet<CarModel>();
 
@@ -141,20 +181,18 @@ public class CatalogServiceImpl implements CatalogService {
 
         SparePart sparePart = sparePartMapper.toModel(sparePartDTO, compatibleModels, id);;
 
-        if (id != null){
-            if (sparePartsStorage.findById(id).isEmpty()){
-                throw new SearchException("Spare part not found");
-            } else{
-                sparePart = SparePart.builder()
-                        .cost(sparePart.getCost())
-                        .model(sparePart.getModel())
-                        .category(sparePart.getCategory())
-                        .createdAt(sparePartsStorage.findById(id).get().getCreatedAt())
-                        .id(sparePart.getId())
-                        .isDeleted(sparePartsStorage.findById(id).get().isDeleted())
-                        .compatibleModels(sparePart.getCompatibleModels())
-                        .build();
-            }
+        if (sparePartsStorage.findById(id).isEmpty()){
+            throw new SearchException("Spare part not found");
+        } else{
+            sparePart = SparePart.builder()
+                    .cost(sparePart.getCost())
+                    .model(sparePart.getModel())
+                    .category(sparePart.getCategory())
+                    .createdAt(sparePartsStorage.findById(id).get().getCreatedAt())
+                    .id(sparePart.getId())
+                    .isDeleted(sparePartsStorage.findById(id).get().isDeleted())
+                    .compatibleModels(sparePart.getCompatibleModels())
+                    .build();
         }
 
         SparePart result = sparePartsStorage.save(sparePart);
@@ -205,7 +243,40 @@ public class CatalogServiceImpl implements CatalogService {
 
 
     @Override
-    public CarModelResponseDTO saveCarModel(UUID id, CarModelRequestDTO carModelDTO){
+    public CarModelResponseDTO createCarModel(CarModelRequestDTO carModelDTO){
+        Optional<SparePart> wheels = sparePartsStorage.findById(carModelDTO.getWheelsId());
+
+        if (wheels.isEmpty()){
+            throw new SearchException("Wheels not found");
+        }
+
+        Optional<SparePart> transmission = sparePartsStorage.findById(carModelDTO.getTransmissionId());
+
+        if (transmission.isEmpty()){
+            throw new SearchException("Transmission not found");
+        }
+
+        Optional<SparePart> rudder = sparePartsStorage.findById(carModelDTO.getRudderId());
+
+        if (rudder.isEmpty()){
+            throw new SearchException("Rudder not found");
+        }
+
+        Optional<SparePart> interior = sparePartsStorage.findById(carModelDTO.getInteriorId());
+
+        if (interior.isEmpty()){
+            throw new SearchException("Interior not found");
+        }
+
+        CarModel carModel = carModelMapper.toModel(carModelDTO, wheels.get(), interior.get(), rudder.get(), transmission.get(), null);;
+
+        CarModel result = carModelsStorage.save(carModel);
+
+        return carModelMapper.toDTO(carModelsStorage.findById(result.getId()).get());
+    }
+
+    @Override
+    public CarModelResponseDTO updateCarModel(UUID id, CarModelRequestDTO carModelDTO){
         Optional<SparePart> wheels = sparePartsStorage.findById(carModelDTO.getWheelsId());
 
         if (wheels.isEmpty()){
@@ -232,26 +303,25 @@ public class CatalogServiceImpl implements CatalogService {
 
         CarModel carModel = carModelMapper.toModel(carModelDTO, wheels.get(), interior.get(), rudder.get(), transmission.get(), id);;
 
-        if (id != null){
-            if (carModelsStorage.findById(id).isEmpty()){
-                throw new SearchException("Car model not found");
-            } else{
-                carModel = new CarModelBuilder()
-                        .withId(id)
-                        .withCreatedAt(carModelsStorage.findById(id).get().getCreatedAt())
-                        .withIsDeleted(carModelsStorage.findById(id).get().isDeleted())
-                        .withInterior(carModel.getInterior())
-                        .withRudder(carModel.getRudder())
-                        .withTransmission(carModel.getTransmission())
-                        .withWheels(carModel.getWheels())
-                        .withBody(carModel.getBody())
-                        .withModel(carModel.getModel())
-                        .withBrand(carModel.getModel())
-                        .withCost(carModel.getBaseCost())
-                        .withEngineCapacity(carModel.getEngineCapacity())
-                        .withPower(carModel.getPower())
-                        .build();
-            }
+
+        if (carModelsStorage.findById(id).isEmpty()){
+            throw new SearchException("Car model not found");
+        } else{
+            carModel = new CarModelBuilder()
+                    .withId(id)
+                    .withCreatedAt(carModelsStorage.findById(id).get().getCreatedAt())
+                    .withIsDeleted(carModelsStorage.findById(id).get().isDeleted())
+                    .withInterior(carModel.getInterior())
+                    .withRudder(carModel.getRudder())
+                    .withTransmission(carModel.getTransmission())
+                    .withWheels(carModel.getWheels())
+                    .withBody(carModel.getBody())
+                    .withModel(carModel.getModel())
+                    .withBrand(carModel.getModel())
+                    .withCost(carModel.getBaseCost())
+                    .withEngineCapacity(carModel.getEngineCapacity())
+                    .withPower(carModel.getPower())
+                    .build();
         }
 
         CarModel result = carModelsStorage.save(carModel);

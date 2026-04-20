@@ -7,7 +7,6 @@ import java.util.UUID;
 
 @Value
 public class TestDriveRequestDTO {
-    UUID clientId;
     UUID carId;
     LocalDateTime startTime;
 }

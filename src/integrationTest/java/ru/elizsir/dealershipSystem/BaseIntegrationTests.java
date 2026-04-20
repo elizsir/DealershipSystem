@@ -2,10 +2,12 @@ package ru.elizsir.dealershipSystem;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.HttpHeaders;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -34,7 +36,6 @@ public abstract class BaseIntegrationTests {
     protected List<UUID> createdCarModel = new ArrayList<>();
     protected List<UUID> createdOrder = new ArrayList<>();
     protected List<UUID> createdTestDriveRequest = new ArrayList<>();
-    protected List<UUID> createdUser = new ArrayList<>();
 
     @Autowired
     protected CarsStorage carsStorage;
@@ -51,14 +52,16 @@ public abstract class BaseIntegrationTests {
     @Autowired
     protected TestDrivesStorage testDrivesStorage;
 
-    @Autowired
-    protected UsersStorage usersStorage;
-
     @LocalServerPort
     protected int port;
 
     @Autowired
     protected TestRestTemplate restTemplate;
+
+    protected String adminToken;
+    protected String userToken;
+    protected String managerToken;
+    protected String warehouseAdminToken;
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
@@ -69,6 +72,20 @@ public abstract class BaseIntegrationTests {
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
     }
 
+    @BeforeEach
+    void setUpAuth() {
+        adminToken = AuthHelper.getAdminToken();
+        userToken = AuthHelper.getUserToken();
+        managerToken = AuthHelper.getManagerToken();
+        warehouseAdminToken = AuthHelper.getWarehouseAdminToken();
+    }
+
+    protected HttpHeaders createAuthHeaders(String token) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", token);
+        return headers;
+    }
+
     @AfterEach
     void cleanUpTestData() {
         createdTestDriveRequest.forEach(testDrivesStorage::deleteById);
@@ -76,14 +93,12 @@ public abstract class BaseIntegrationTests {
         createdCar.forEach(carsStorage::deleteById);
         createdSparePart.forEach(sparePartsStorage::deleteById);
         createdCarModel.forEach(carModelsStorage::deleteById);
-        createdUser.forEach(usersStorage::deleteById);
 
         createdCar.clear();
         createdSparePart.clear();
         createdCarModel.clear();
         createdOrder.clear();
         createdTestDriveRequest.clear();
-        createdUser.clear();
     }
 
     @AfterAll

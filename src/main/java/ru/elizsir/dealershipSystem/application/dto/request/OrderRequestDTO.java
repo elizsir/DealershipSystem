@@ -1,12 +1,14 @@
 package ru.elizsir.dealershipSystem.application.dto.request;
 
-import lombok.Value;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.UUID;
 
-@Value
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class OrderRequestDTO {
-    UUID clientId;
-    UUID carShopManagerId;
     UUID carId;
 }

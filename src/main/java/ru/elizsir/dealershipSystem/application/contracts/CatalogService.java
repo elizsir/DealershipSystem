@@ -12,20 +12,24 @@ import java.util.List;
 import java.util.UUID;
 
 public interface CatalogService{
-    CarResponseDTO saveCar(UUID id, CarRequestDTO carDTO);
+    CarResponseDTO createCar(CarRequestDTO carDTO);
+    CarResponseDTO updateCar(UUID id, CarRequestDTO carDTO);
     void deleteCarById(UUID id);
     CarResponseDTO restoreCarById(UUID id);
     CarResponseDTO findCarById(UUID id);
     List<CarResponseDTO> findAllCars(CarFilterRequestDTO carFilterDTO);
 
 
-    SparePartResponseDTO saveSparePart(UUID id, SparePartRequestDTO sparePartDTO);
+    SparePartResponseDTO createSparePart(SparePartRequestDTO sparePartDTO);
+    SparePartResponseDTO updateSparePart(UUID id, SparePartRequestDTO sparePartDTO);
     void deleteSparePartById(UUID id);
     SparePartResponseDTO restoreSparePartById(UUID id);
     SparePartResponseDTO findSparePartById(UUID id);
     List<SparePartResponseDTO> findAllSpareParts();
 
-    CarModelResponseDTO saveCarModel(UUID id, CarModelRequestDTO carModelDTO);
+
+    CarModelResponseDTO createCarModel(CarModelRequestDTO carModelDTO);
+    CarModelResponseDTO updateCarModel(UUID id, CarModelRequestDTO carModelDTO);
     void deleteCarModelById(UUID id);
     CarModelResponseDTO restoreCarModelById(UUID id);
     CarModelResponseDTO findCarModelById(UUID id);

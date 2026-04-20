@@ -13,5 +13,6 @@ public class OrderResponseDTO{
     String state;
     String createdAt;
     String updatedAt;
+    String target;
     boolean isDeleted;
 }

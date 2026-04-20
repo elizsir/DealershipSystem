@@ -1,27 +1,29 @@
 package ru.elizsir.dealershipSystem.application.services;
 
 import lombok.AllArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import ru.elizsir.dealershipSystem.application.contracts.CatalogService;
 import ru.elizsir.dealershipSystem.application.contracts.TestDrivesService;
 import ru.elizsir.dealershipSystem.application.contracts.models.CarFilterParameters;
+import ru.elizsir.dealershipSystem.application.contracts.models.OrderFilterParameters;
 import ru.elizsir.dealershipSystem.application.dto.request.CarFilterRequestDTO;
 import ru.elizsir.dealershipSystem.application.dto.request.CarRequestDTO;
 import ru.elizsir.dealershipSystem.application.dto.request.TestDriveRequestDTO;
 import ru.elizsir.dealershipSystem.application.dto.response.CarResponseDTO;
+import ru.elizsir.dealershipSystem.application.dto.response.OrderResponseDTO;
 import ru.elizsir.dealershipSystem.application.dto.response.TestDriveResponseDTO;
 import ru.elizsir.dealershipSystem.application.mapping.CarMapper;
 import ru.elizsir.dealershipSystem.application.mapping.CarFilterMapper;
 import ru.elizsir.dealershipSystem.application.mapping.TestDriveRequestMapper;
 import ru.elizsir.dealershipSystem.domain.entities.cars.Car;
 import ru.elizsir.dealershipSystem.domain.entities.cars.CarBuilder;
+import ru.elizsir.dealershipSystem.domain.entities.orders.Order;
 import ru.elizsir.dealershipSystem.domain.entities.testDrive.TestDriveRequest;
 import ru.elizsir.dealershipSystem.domain.enums.CarTarget;
-import ru.elizsir.dealershipSystem.domain.enums.UserRole;
 import ru.elizsir.dealershipSystem.domain.exceptions.SearchException;
 import ru.elizsir.dealershipSystem.domain.exceptions.TestDriveBookingException;
 import ru.elizsir.dealershipSystem.domain.storages.*;
-import ru.elizsir.dealershipSystem.domain.users.User;
 import ru.elizsir.dealershipSystem.infrastructure.CarSpecifications;
 
 import java.time.Duration;
@@ -38,27 +40,24 @@ public class TestDrivesServiceImpl implements TestDrivesService {
     private final CarSpecifications carSpecifications;
     private final TestDrivesStorage testDrivesStorage;
     private final CarsStorage carsStorage;
-    private final UsersStorage usersStorage;
     private final TestDriveRequestMapper testDriveRequestMapper;
     private final CarMapper carMapper;
     private final CatalogService catalogService;
 
     @Override
-    public TestDriveResponseDTO saveTestDriveRequest(UUID id, TestDriveRequestDTO testDriveRequestDTO){
-        Optional<User> client = usersStorage.findById(testDriveRequestDTO.getClientId());
+    public boolean isTestDriveOwner(UUID testDriveRequestId, Authentication authentication){
+        UUID userId = UUID.fromString(authentication.getName());
+        TestDriveResponseDTO testDrive = findTestDriveRequestById(testDriveRequestId);
+        return testDrive.getClientId().equals(userId);
+    }
 
-        if (client.isEmpty()){
-            throw new SearchException("Client not found");
-        }
+    @Override
+    public TestDriveResponseDTO createTestDriveRequest(UUID clientId, TestDriveRequestDTO testDriveRequestDTO){
 
         Optional<Car> car = carsStorage.findById(testDriveRequestDTO.getCarId());
 
         if (car.isEmpty()){
             throw new SearchException("Car not found");
-        }
-
-        if (client.get().getRole() != UserRole.CLIENT){
-            throw new TestDriveBookingException("User is not a client");
         }
 
         if (car.get().getTarget() != CarTarget.TEST_DRIVE){
@@ -75,7 +74,39 @@ public class TestDrivesServiceImpl implements TestDrivesService {
             }
         }
 
-        TestDriveRequest testDriveRequest = testDriveRequestMapper.toModel(testDriveRequestDTO, client.get(), car.get(), id);
+        TestDriveRequest testDriveRequest = testDriveRequestMapper.toModel(testDriveRequestDTO, clientId, car.get(), null);
+
+        TestDriveRequest result = testDrivesStorage.save(testDriveRequest);
+
+        return testDriveRequestMapper.toDTO(testDrivesStorage.findById(result.getId()).get());
+    }
+
+    @Override
+    public TestDriveResponseDTO updateTestDriveRequest(UUID id, TestDriveRequestDTO testDriveRequestDTO){
+
+        Optional<Car> car = carsStorage.findById(testDriveRequestDTO.getCarId());
+
+        if (car.isEmpty()){
+            throw new SearchException("Car not found");
+        }
+
+        if (car.get().getTarget() != CarTarget.TEST_DRIVE){
+            throw new TestDriveBookingException("This car is not for test drives");
+        }
+
+        List<TestDriveRequest> requests = testDrivesStorage.findAll();
+
+        for (TestDriveRequest request : requests){
+            if (request.getCar().equals(car.get())){
+                if (Math.abs(Duration.between(request.getStartTime(), testDriveRequestDTO.getStartTime()).toMinutes()) <= 30){
+                    throw new TestDriveBookingException("This car is not free on this time");
+                }
+            }
+        }
+
+        TestDriveResponseDTO testDriveResponseDTO = findTestDriveRequestById(id);
+
+        TestDriveRequest testDriveRequest = testDriveRequestMapper.toModel(testDriveRequestDTO, testDriveResponseDTO.getClientId(), car.get(), id);
 
         if (id != null){
             if (testDrivesStorage.findById(id).isEmpty()){
@@ -87,7 +118,7 @@ public class TestDrivesServiceImpl implements TestDrivesService {
                         .isDeleted(testDrivesStorage.findById(id).get().isDeleted())
                         .car(testDriveRequest.getCar())
                         .startTime(testDriveRequest.getStartTime())
-                        .client(testDriveRequest.getClient())
+                        .clientId(testDriveRequest.getClientId())
                         .build();
             }
         }
@@ -98,8 +129,18 @@ public class TestDrivesServiceImpl implements TestDrivesService {
     }
 
     @Override
-    public List<TestDriveResponseDTO> findAllTestDriveRequests(){
-        return testDrivesStorage.findAll().stream().map(testDriveRequestMapper::toDTO).toList();
+    public List<TestDriveResponseDTO> findAllTestDriveRequests(Authentication authentication){
+        List<TestDriveRequest> testDriveRequests = testDrivesStorage.findAll();
+
+        if (authentication.getAuthorities().stream()
+                .noneMatch(authority -> authority.getAuthority().equals("ROLE_MANAGER") ||
+                        authority.getAuthority().equals("ROLE_WAREHOUSE_ADMIN") ||
+                        authority.getAuthority().equals("ROLE_SYSTEM_ADMIN"))){
+            testDriveRequests = testDriveRequests.stream().filter(order -> order.getClientId().equals(UUID.fromString(authentication.getName()))).toList();
+        }
+
+
+        return testDriveRequests.stream().map(testDriveRequestMapper::toDTO).toList();
     }
 
     @Override
@@ -137,7 +178,7 @@ public class TestDrivesServiceImpl implements TestDrivesService {
 
 
     @Override
-    public CarResponseDTO saveCarForTestDrive(UUID id){
+    public CarResponseDTO addCarForTestDrive(UUID id){
 
         Optional<Car> car = carsStorage.findById(id);
 
@@ -145,7 +186,7 @@ public class TestDrivesServiceImpl implements TestDrivesService {
             throw new SearchException("Car not found");
         }
 
-        return catalogService.saveCar(id, new CarRequestDTO(car.get().getCarModel().getId(), car.get().getFuel()
+        return catalogService.updateCar(id, new CarRequestDTO(car.get().getCarModel().getId(), car.get().getFuel()
                 .name(), car.get().getVehicleDrive().name(), "test_drive", car.get().getCost().getCost(),
                 car.get().getColor().name(), car.get().getWheels().getId(), car.get().getTransmission().getId(),
                 car.get().getRudder().getId(), car.get().getInterior().getId()));

@@ -55,15 +55,6 @@ public class ModelMapperConfig {
         }, String.class, Body.class);
 
         mapper.addConverter(ctx -> {
-            try {
-                return UserRole.valueOf(ctx.getSource().toUpperCase());
-            }
-            catch (Exception e){
-                throw new DomainValidationException("User role is incorrect");
-            }
-        }, String.class, UserRole.class);
-
-        mapper.addConverter(ctx -> {
             try{
                 return CarTarget.valueOf(ctx.getSource().toUpperCase());
             } catch(Exception e)
@@ -89,15 +80,6 @@ public class ModelMapperConfig {
                 throw new DomainValidationException("SparePartCategory is incorrect");
             }
         }, String.class, SparePartCategory.class);
-
-        mapper.addConverter(ctx -> {
-            try{
-                return UserRole.valueOf(ctx.getSource().toUpperCase());
-            }
-            catch (Exception e){
-                throw new DomainValidationException("UserRole is incorrect");
-            }
-        }, String.class, UserRole.class);
 
         mapper.addConverter( ctx -> {
             String state = ctx.getSource().toUpperCase();

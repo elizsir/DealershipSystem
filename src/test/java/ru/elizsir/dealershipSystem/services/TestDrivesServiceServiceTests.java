@@ -9,6 +9,8 @@ import ru.elizsir.dealershipSystem.application.contracts.CatalogService;
 import ru.elizsir.dealershipSystem.application.contracts.TestDrivesService;
 import ru.elizsir.dealershipSystem.application.dto.request.CarRequestDTO;
 import ru.elizsir.dealershipSystem.application.dto.request.TestDriveRequestDTO;
+import ru.elizsir.dealershipSystem.application.dto.response.CarResponseDTO;
+import ru.elizsir.dealershipSystem.application.dto.response.TestDriveResponseDTO;
 import ru.elizsir.dealershipSystem.application.mapping.CarFilterMapper;
 import ru.elizsir.dealershipSystem.application.mapping.CarMapper;
 import ru.elizsir.dealershipSystem.application.mapping.TestDriveRequestMapper;
@@ -18,9 +20,9 @@ import ru.elizsir.dealershipSystem.domain.entities.cars.CarModel;
 import ru.elizsir.dealershipSystem.domain.entities.spareParts.SparePart;
 import ru.elizsir.dealershipSystem.domain.entities.testDrive.TestDriveRequest;
 import ru.elizsir.dealershipSystem.domain.enums.*;
+import ru.elizsir.dealershipSystem.domain.exceptions.SearchException;
 import ru.elizsir.dealershipSystem.domain.exceptions.TestDriveBookingException;
 import ru.elizsir.dealershipSystem.domain.storages.*;
-import ru.elizsir.dealershipSystem.domain.users.User;
 import ru.elizsir.dealershipSystem.domain.valueObjects.Cost;
 import ru.elizsir.dealershipSystem.infrastructure.CarSpecifications;
 
@@ -31,134 +33,150 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class TestDrivesServiceServiceTests {
+
     private TestDrivesService testDrivesService;
     private UUID clientId = UUID.randomUUID();
     private UUID carId = UUID.randomUUID();
+    private UUID testDriveId = UUID.randomUUID();
 
     @Mock
-    public TestDrivesStorage testDrivesStorage;
+    private TestDrivesStorage testDrivesStorage;
 
     @Mock
-    public CarsStorage carsStorage;
+    private CarsStorage carsStorage;
 
     @Mock
-    public UsersStorage usersStorage;
+    private TestDriveRequestMapper testDriveRequestMapper;
 
     @Mock
-    public TestDriveRequestMapper testDriveRequestMapper;
+    private CatalogService catalogService;
 
     @Mock
-    public CatalogService catalogService;
+    private CarMapper carMapper;
 
     @Mock
-    public CarMapper carMapper;
+    private CarFilterMapper filterMapper;
 
     @Mock
-    public CarModelsStorage carModelsStorage;
-
-    @Mock
-    public SparePartsStorage sparePartsStorage;
-
-    @Mock
-    private User client;
+    private CarSpecifications carSpecifications;
 
     @Mock
     private Car car;
 
     @Mock
-    private CarRequestDTO carDTO;
+    private TestDriveRequest testDriveRequest;
 
     @Mock
-    private CarFilterMapper filterMapper;
+    private TestDriveResponseDTO testDriveResponseDTO;
 
-    private CarSpecifications carSpecification;
+    @Mock
+    private CarResponseDTO carResponseDTO;
 
     @BeforeEach
-    public void initialization(){
-        testDrivesService = new TestDrivesServiceImpl(filterMapper, carSpecification, testDrivesStorage, carsStorage, usersStorage, testDriveRequestMapper, carMapper, catalogService);
+    public void initialization() {
+        testDrivesService = new TestDrivesServiceImpl(
+                filterMapper,
+                carSpecifications,
+                testDrivesStorage,
+                carsStorage,
+                testDriveRequestMapper,
+                carMapper,
+                catalogService
+        );
     }
 
     @Test
-    public void shouldAddTestDriveRequestSuccess(){
+    public void shouldAddTestDriveRequestSuccess() {
         // Arrange
-        UUID testDriveId = UUID.randomUUID();
-        TestDriveRequestDTO testDriveRequestDTO = new TestDriveRequestDTO(clientId, carId, LocalDateTime.MIN);
+        TestDriveRequestDTO testDriveRequestDTO = new TestDriveRequestDTO(carId, LocalDateTime.now().plusHours(2));
+
         when(carsStorage.findById(carId)).thenReturn(Optional.of(car));
-        when(usersStorage.findById(clientId)).thenReturn(Optional.of(client));
-        when(client.getRole()).thenReturn(UserRole.CLIENT);
         when(car.getTarget()).thenReturn(CarTarget.TEST_DRIVE);
+        when(testDrivesStorage.findAll()).thenReturn(new ArrayList<>());
+        when(testDriveRequestMapper.toModel(testDriveRequestDTO, clientId, car, null))
+                .thenReturn(testDriveRequest);
+        when(testDrivesStorage.save(testDriveRequest)).thenReturn(testDriveRequest);
+        when(testDriveRequest.getId()).thenReturn(testDriveId);
+        when(testDrivesStorage.findById(testDriveId)).thenReturn(Optional.of(testDriveRequest));
+        when(testDriveRequestMapper.toDTO(testDriveRequest)).thenReturn(testDriveResponseDTO);
+
+        // Act and Assert
+        assertDoesNotThrow(() -> testDrivesService.createTestDriveRequest(clientId, testDriveRequestDTO));
+        verify(testDrivesStorage, times(1)).save(testDriveRequest);
+    }
+
+    @Test
+    public void shouldAddTestDriveRequestBusyCarFailure() {
+        // Arrange
+        LocalDateTime startTime = LocalDateTime.now().plusHours(1);
+        TestDriveRequestDTO testDriveRequestDTO = new TestDriveRequestDTO(carId, startTime);
+
+        TestDriveRequest existingRequest = mock(TestDriveRequest.class);
+        when(existingRequest.getCar()).thenReturn(car);
+        when(existingRequest.getStartTime()).thenReturn(startTime.plusMinutes(10));
 
         List<TestDriveRequest> requests = new ArrayList<>();
-        TestDriveRequest existingRequest = new TestDriveRequest(client, car, LocalDateTime.MIN.plusMinutes(120));
         requests.add(existingRequest);
-        when(testDrivesStorage.findAll()).thenReturn(requests);
 
-        TestDriveRequest mockRequest = mock(TestDriveRequest.class);
-        when(testDriveRequestMapper.toModel(testDriveRequestDTO, client, car, null))
-                .thenReturn(mockRequest);
-        when(mockRequest.getId()).thenReturn(testDriveId);
-        when(testDrivesStorage.findById(testDriveId)).thenReturn(Optional.of(mockRequest));
-        when(testDrivesStorage.save(mockRequest)).thenReturn(mockRequest);
-
-        // Act and Assert
-        assertDoesNotThrow(() -> testDrivesService.saveTestDriveRequest(null, testDriveRequestDTO));
-    }
-
-    @Test
-    public void shouldAddTestDriveRequestBusyCarFailure(){
-        // Arrange
-        TestDriveRequestDTO testDriveRequestDTO = new TestDriveRequestDTO(clientId, carId, LocalDateTime.MIN);
         when(carsStorage.findById(carId)).thenReturn(Optional.of(car));
-        when(usersStorage.findById(clientId)).thenReturn(Optional.of(client));
-        when(client.getRole()).thenReturn(UserRole.CLIENT);
         when(car.getTarget()).thenReturn(CarTarget.TEST_DRIVE);
-        List<TestDriveRequest> requests = new ArrayList<>();
-        requests.add(new TestDriveRequest(client, car, LocalDateTime.MIN.plusMinutes(10)));
         when(testDrivesStorage.findAll()).thenReturn(requests);
 
         // Act and Assert
-        TestDriveBookingException exception = assertThrows(TestDriveBookingException.class, () -> testDrivesService.saveTestDriveRequest(null, testDriveRequestDTO));
+        TestDriveBookingException exception = assertThrows(TestDriveBookingException.class,
+                () -> testDrivesService.createTestDriveRequest(clientId, testDriveRequestDTO));
+        assertEquals("This car is not free on this time", exception.getMessage());
+        verify(testDrivesStorage, never()).save(any());
     }
 
     @Test
-    public void shouldAddTestDriveRequestWithoutClientFailure(){
+    public void shouldAddTestDriveRequestWithoutCarFailure() {
         // Arrange
-        TestDriveRequestDTO testDriveRequestDTO = new TestDriveRequestDTO(clientId, carId, LocalDateTime.MIN);
-        when(carsStorage.findById(carId)).thenReturn(Optional.of(car));
-        when(usersStorage.findById(clientId)).thenReturn(Optional.of(client));
-        when(client.getRole()).thenReturn(UserRole.MANAGER);
+        TestDriveRequestDTO testDriveRequestDTO = new TestDriveRequestDTO(carId, LocalDateTime.now().plusHours(1));
 
-        // Act and Assert
-        TestDriveBookingException exception = assertThrows(TestDriveBookingException.class, () -> testDrivesService.saveTestDriveRequest(null, testDriveRequestDTO));
-    }
-
-    @Test
-    public void shouldAddTestDriveRequestWithoutCarFailure(){
-        // Arrange
-        TestDriveRequestDTO testDriveRequestDTO = new TestDriveRequestDTO(clientId, carId, LocalDateTime.MIN);
         when(carsStorage.findById(carId)).thenReturn(Optional.of(car));
-        when(usersStorage.findById(clientId)).thenReturn(Optional.of(client));
-        when(client.getRole()).thenReturn(UserRole.CLIENT);
         when(car.getTarget()).thenReturn(CarTarget.STOCK);
 
         // Act and Assert
-        TestDriveBookingException exception = assertThrows(TestDriveBookingException.class, () -> testDrivesService.saveTestDriveRequest(null, testDriveRequestDTO));
+        TestDriveBookingException exception = assertThrows(TestDriveBookingException.class,
+                () -> testDrivesService.createTestDriveRequest(clientId, testDriveRequestDTO));
+        assertEquals("This car is not for test drives", exception.getMessage());
+        verify(testDrivesStorage, never()).save(any());
     }
 
     @Test
-    public void shouldAddForCarTestDriveSuccess(){
+    public void shouldAddTestDriveRequestCarNotFoundFailure() {
+        // Arrange
+        TestDriveRequestDTO testDriveRequestDTO = new TestDriveRequestDTO(carId, LocalDateTime.now().plusHours(1));
+
+        when(carsStorage.findById(carId)).thenReturn(Optional.empty());
+
+        // Act and Assert
+        SearchException exception = assertThrows(SearchException.class,
+                () -> testDrivesService.createTestDriveRequest(clientId, testDriveRequestDTO));
+        assertEquals("Car not found", exception.getMessage());
+        verify(testDrivesStorage, never()).save(any());
+    }
+
+    @Test
+    public void shouldAddCarForTestDriveSuccess() {
         // Arrange
         CarModel carModel = mock(CarModel.class);
         SparePart wheels = mock(SparePart.class);
         SparePart transmission = mock(SparePart.class);
         SparePart rudder = mock(SparePart.class);
         SparePart interior = mock(SparePart.class);
-        UUID carId = UUID.randomUUID();
+
+        when(carModel.getId()).thenReturn(UUID.randomUUID());
+        when(wheels.getId()).thenReturn(UUID.randomUUID());
+        when(transmission.getId()).thenReturn(UUID.randomUUID());
+        when(rudder.getId()).thenReturn(UUID.randomUUID());
+        when(interior.getId()).thenReturn(UUID.randomUUID());
 
         when(car.getCarModel()).thenReturn(carModel);
         when(car.getFuel()).thenReturn(Fuel.DIESEL);
@@ -171,20 +189,154 @@ public class TestDrivesServiceServiceTests {
         when(car.getInterior()).thenReturn(interior);
 
         when(carsStorage.findById(carId)).thenReturn(Optional.of(car));
+        when(catalogService.updateCar(eq(carId), any(CarRequestDTO.class))).thenReturn(carResponseDTO);
 
         // Act and Assert
-        assertDoesNotThrow(() -> testDrivesService.saveCarForTestDrive(carId));
+        assertDoesNotThrow(() -> testDrivesService.addCarForTestDrive(carId));
+        verify(catalogService, times(1)).updateCar(eq(carId), any(CarRequestDTO.class));
+    }
+
+    @Test
+    public void shouldAddCarForTestDriveCarNotFoundFailure() {
+        // Arrange
+        when(carsStorage.findById(carId)).thenReturn(Optional.empty());
+
+        // Act and Assert
+        SearchException exception = assertThrows(SearchException.class,
+                () -> testDrivesService.addCarForTestDrive(carId));
+        assertEquals("Car not found", exception.getMessage());
+        verify(catalogService, never()).updateCar(any(), any());
     }
 
     @Test
     public void shouldDeleteNotCarForTestDriveFailure() {
         // Arrange
-        UUID carId = UUID.randomUUID();
         when(carsStorage.findById(carId)).thenReturn(Optional.of(car));
         when(car.getTarget()).thenReturn(CarTarget.STOCK);
 
         // Act and Assert
-        assertThrows(TestDriveBookingException.class,
+        TestDriveBookingException exception = assertThrows(TestDriveBookingException.class,
                 () -> testDrivesService.deleteCarForTestDriveById(carId));
+        assertEquals("This car is not for test drive", exception.getMessage());
+        verify(carsStorage, never()).save(any());
+    }
+
+    @Test
+    public void shouldDeleteCarForTestDriveCarNotFoundFailure() {
+        // Arrange
+        when(carsStorage.findById(carId)).thenReturn(Optional.empty());
+
+        // Act and Assert
+        SearchException exception = assertThrows(SearchException.class,
+                () -> testDrivesService.deleteCarForTestDriveById(carId));
+        assertEquals("Car not found", exception.getMessage());
+    }
+
+    @Test
+    public void findTestDriveRequestByIdSuccess() {
+        // Arrange
+        when(testDrivesStorage.findById(testDriveId)).thenReturn(Optional.of(testDriveRequest));
+        when(testDriveRequestMapper.toDTO(testDriveRequest)).thenReturn(testDriveResponseDTO);
+
+        // Act
+        testDrivesService.findTestDriveRequestById(testDriveId);
+
+        // Assert
+        verify(testDrivesStorage, atLeast(1)).findById(testDriveId);
+    }
+
+    @Test
+    public void findTestDriveRequestByIdNotFoundFailure() {
+        // Arrange
+        when(testDrivesStorage.findById(testDriveId)).thenReturn(Optional.empty());
+
+        // Act and Assert
+        SearchException exception = assertThrows(SearchException.class,
+                () -> testDrivesService.findTestDriveRequestById(testDriveId));
+        assertEquals("Test drive request not found", exception.getMessage());
+    }
+
+    @Test
+    public void deleteTestDriveRequestByIdSuccess() {
+        // Arrange
+        when(testDrivesStorage.findById(testDriveId)).thenReturn(Optional.of(testDriveRequest));
+        doNothing().when(testDriveRequest).setDeleted(true);
+        when(testDrivesStorage.save(testDriveRequest)).thenReturn(testDriveRequest);
+
+        // Act and Assert
+        assertDoesNotThrow(() -> testDrivesService.deleteTestDriveRequestById(testDriveId));
+        verify(testDriveRequest, times(1)).setDeleted(true);
+        verify(testDrivesStorage, times(1)).save(testDriveRequest);
+    }
+
+    @Test
+    public void deleteTestDriveRequestByIdNotFoundFailure() {
+        // Arrange
+        when(testDrivesStorage.findById(testDriveId)).thenReturn(Optional.empty());
+
+        // Act and Assert
+        SearchException exception = assertThrows(SearchException.class,
+                () -> testDrivesService.deleteTestDriveRequestById(testDriveId));
+        assertEquals("Test drive request not found", exception.getMessage());
+    }
+
+    @Test
+    public void restoreTestDriveRequestByIdSuccess() {
+        // Arrange
+        when(testDrivesStorage.findById(testDriveId)).thenReturn(Optional.of(testDriveRequest));
+        doNothing().when(testDriveRequest).setDeleted(false);
+        when(testDrivesStorage.save(testDriveRequest)).thenReturn(testDriveRequest);
+        when(testDriveRequestMapper.toDTO(testDriveRequest)).thenReturn(testDriveResponseDTO);
+
+        // Act and Assert
+        assertDoesNotThrow(() -> testDrivesService.restoreTestDriveRequestById(testDriveId));
+        verify(testDriveRequest, times(1)).setDeleted(false);
+        verify(testDrivesStorage, times(1)).save(testDriveRequest);
+    }
+
+    @Test
+    public void restoreTestDriveRequestByIdNotFoundFailure() {
+        // Arrange
+        when(testDrivesStorage.findById(testDriveId)).thenReturn(Optional.empty());
+
+        // Act and Assert
+        SearchException exception = assertThrows(SearchException.class,
+                () -> testDrivesService.restoreTestDriveRequestById(testDriveId));
+        assertEquals("Test drive request not found", exception.getMessage());
+    }
+
+    @Test
+    public void findCarForTestDriveByIdSuccess() {
+        // Arrange
+        when(carsStorage.findById(carId)).thenReturn(Optional.of(car));
+        when(car.getTarget()).thenReturn(CarTarget.TEST_DRIVE);
+        when(carMapper.toDTO(car)).thenReturn(carResponseDTO);
+
+        // Act and Assert
+        assertDoesNotThrow(() -> testDrivesService.findCarForTestDriveById(carId));
+        verify(carMapper, times(1)).toDTO(car);
+    }
+
+    @Test
+    public void findCarForTestDriveByIdNotFoundFailure() {
+        // Arrange
+        when(carsStorage.findById(carId)).thenReturn(Optional.empty());
+
+        // Act and Assert
+        SearchException exception = assertThrows(SearchException.class,
+                () -> testDrivesService.findCarForTestDriveById(carId));
+        assertEquals("Car not found", exception.getMessage());
+    }
+
+    @Test
+    public void findCarForTestDriveByIdNotTestDriveFailure() {
+        // Arrange
+        when(carsStorage.findById(carId)).thenReturn(Optional.of(car));
+        when(car.getTarget()).thenReturn(CarTarget.STOCK);
+
+        // Act and Assert
+        TestDriveBookingException exception = assertThrows(TestDriveBookingException.class,
+                () -> testDrivesService.findCarForTestDriveById(carId));
+        assertEquals("This car is not for test drive", exception.getMessage());
     }
 }

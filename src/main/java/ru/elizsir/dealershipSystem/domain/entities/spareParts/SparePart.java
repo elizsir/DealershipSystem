@@ -1,6 +1,7 @@
 package ru.elizsir.dealershipSystem.domain.entities.spareParts;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,7 +17,7 @@ import java.util.Set;
 @Getter
 @SuperBuilder
 @Entity
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "spare_parts")
 public class SparePart extends BaseEntity {
     @Embedded

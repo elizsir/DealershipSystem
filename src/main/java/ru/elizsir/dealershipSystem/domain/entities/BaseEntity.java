@@ -1,10 +1,7 @@
 package ru.elizsir.dealershipSystem.domain.entities;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.SQLRestriction;
@@ -17,7 +14,7 @@ import java.util.UUID;
 @MappedSuperclass
 @SQLRestriction("is_deleted = false")
 @AllArgsConstructor
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @SuperBuilder
 public abstract class BaseEntity {
     @Id

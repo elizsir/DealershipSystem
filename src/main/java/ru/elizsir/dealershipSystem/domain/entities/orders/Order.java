@@ -1,6 +1,7 @@
 package ru.elizsir.dealershipSystem.domain.entities.orders;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,22 +11,21 @@ import ru.elizsir.dealershipSystem.domain.entities.cars.Car;
 import ru.elizsir.dealershipSystem.domain.entities.orders.orderStates.BaseOrderState;
 import ru.elizsir.dealershipSystem.domain.entities.orders.orderStates.OrderStateConverter;
 import ru.elizsir.dealershipSystem.domain.enums.OrderTarget;
-import ru.elizsir.dealershipSystem.domain.users.User;
+
+import java.util.UUID;
 
 @AllArgsConstructor
 @Getter
 @SuperBuilder
 @Entity
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "orders")
 public class Order extends BaseEntity {
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "client_id", nullable = false)
-    private User client;
+    @Column(name = "client_id", nullable = false)
+    private UUID clientId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "car_shop_manager_id", nullable = false)
-    private User carShopManager;
+    @Column(name = "car_shop_manager_id")
+    private UUID carShopManagerId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "car_id", nullable = false)
