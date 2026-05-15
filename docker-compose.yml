@@ -1,7 +1,7 @@
 services:
+
   postgres-order-service:
-    image: postgres:latest
-    container_name: order-service
+    image: postgres:16
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -9,25 +9,11 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - ./pgdata:/var/lib/postgresql/data/pgdata
-    restart: unless-stopped
-
-  postgres-keycloak:
-    image: postgres:latest
-    container_name: keycloak
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: keycloak
-    ports:
-      - "5435:5432"
-    volumes:
-      - ./pgdata:/var/lib/postgresql/data/pgdata
+      - order_pgdata:/var/lib/postgresql/data
     restart: unless-stopped
 
   postgres-storage-service:
-    image: postgres:latest
-    container_name: storage-service
+    image: postgres:16
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -35,12 +21,24 @@ services:
     ports:
       - "5434:5432"
     volumes:
-      - ./pgdata:/var/lib/postgresql/data/pgdata
+      - storage_pgdata:/var/lib/postgresql/data
     restart: unless-stopped
 
-  pgadmin:
+  postgres-keycloak:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: keycloak
+    ports:
+      - "5435:5432"
+    volumes:
+      - keycloak_pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  pgadmin_new:
     image: dpage/pgadmin4:latest
-    container_name: pgadmin
+    container_name: pgadmin_new
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@admin.com
       PGADMIN_DEFAULT_PASSWORD: admin
@@ -49,13 +47,10 @@ services:
     restart: unless-stopped
 
   keycloak:
-    container_name: keycloak.openid-provider
     image: quay.io/keycloak/keycloak:26.0
-    command:
-      - start-dev
-      - --import-realm
+    command: start-dev --import-realm
     ports:
-      - 8180:8080
+      - "8180:8080"
     volumes:
       - ./keycloak/:/opt/keycloak/data/import/
     environment:
@@ -71,20 +66,29 @@ services:
 
   zookeeper:
     image: confluentinc/cp-zookeeper:latest
-    container_name: zookeeper
     ports:
       - "2181:2181"
+    restart: unless-stopped
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
 
   kafka:
-    image: confluentinc/cp-kafka:latest
-    container_name: kafka
+    image: confluentinc/cp-kafka:7.5.0
     ports:
       - "9092:9092"
     depends_on:
       - zookeeper
     environment:
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+
+      KAFKA_BROKER_ID: 1
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+volumes:
+  order_pgdata:
+  storage_pgdata:
+  keycloak_pgdata:

@@ -1,5 +1,5 @@
 --liquibase formatted sql
---changeset elizsir:6 splitStatements:false endDelimiter:""
+--changeset elizsir:9 splitStatements:false endDelimiter:""
 
 DO $$
 BEGIN
@@ -24,18 +24,18 @@ BEGIN
             bmw_340i_id UUID := gen_random_uuid();
 BEGIN
 
-INSERT INTO car_models(id, body, power, engine_capacity, brand, model, wheels_id, transmission_id,
+INSERT INTO car_models(id, body, fuel, vehicle_drive, power, engine_capacity, brand, model, wheels_id, transmission_id,
                        rudder_id, interior_id, cost, created_at, updated_at, is_deleted)
 VALUES
-    (bmw_320i_id, 'SEDAN', 150, 30, 'bmw', '320i', WHEELS_standard_17_id,
+    (bmw_320i_id, 'SEDAN', 'DIESEL', 'FRONT', 150, 30, 'bmw', '320i', WHEELS_standard_17_id,
      TRANSMISSION_automatic_8at_id, RUDDER_sport_leather_standard_id, INTERIOR_fabric_graphite_id,
      7000000, NOW(), NOW(), false),
 
-    (bmw_330i_id, 'CONVERTIBLE', 160, 40, 'bmw', '330i', WHEELS_aero_18_id,
+    (bmw_330i_id, 'CONVERTIBLE', 'ELECTRICITY', 'BACK', 160, 40, 'bmw', '330i', WHEELS_aero_18_id,
      TRANSMISSION_automatic_8at_id, RUDDER_sport_leather_standard_id, INTERIOR_sport_performance_id,
      8000000, NOW(), NOW(), false),
 
-    (bmw_340i_id, 'CONVERTIBLE', 200, 50, 'bmw', '340i', WHEELS_m_sport_19_id,
+    (bmw_340i_id, 'CONVERTIBLE', 'GASOLINE', 'FULL', 200, 50, 'bmw', '340i', WHEELS_m_sport_19_id,
      TRANSMISSION_automatic_10at_id, RUDDER_m_sport_with_heated_id, INTERIOR_sport_performance_id,
      8000000, NOW(), NOW(), false);
 

@@ -4,6 +4,8 @@
 CREATE TABLE IF NOT EXISTS car_models(
     id UUID NOT NULL PRIMARY KEY,
     body VARCHAR(100) NOT NULL,
+    fuel VARCHAR(100) NOT NULL,
+    vehicle_drive VARCHAR(100) NOT NULL,
     power INT NOT NULL,
     engine_capacity INT NOT NULL,
     brand VARCHAR(100) NOT NULL ,
@@ -19,7 +21,7 @@ CREATE TABLE IF NOT EXISTS car_models(
     );
 
 --changeset elizsir:2
-CREATE TABLE IF NOT EXISTS spare_parts(
+CREATE TABLE IF NOT EXISTS spare_parts_info(
     id UUID NOT NULL PRIMARY KEY,
     cost FLOAT NOT NULL,
     spare_part_category VARCHAR(100) NOT NULL,
@@ -30,11 +32,15 @@ CREATE TABLE IF NOT EXISTS spare_parts(
     );
 
 --changeset elizsir:3
+CREATE TABLE IF NOT EXISTS spare_parts_availability(
+    spare_part_id UUID NOT NULL PRIMARY KEY,
+    available INTEGER NOT NULL
+    );
+
+--changeset elizsir:4
 CREATE TABLE IF NOT EXISTS cars(
     id UUID NOT NULL PRIMARY KEY,
     car_model_id UUID NOT NULL,
-    fuel VARCHAR(100) NOT NULL,
-    vehicle_drive VARCHAR(100) NOT NULL,
     cost FLOAT NOT NULL,
     color VARCHAR(100) NOT NULL,
     wheels_id UUID NOT NULL,
@@ -47,13 +53,37 @@ CREATE TABLE IF NOT EXISTS cars(
     target VARCHAR(100) NOT NULL
 );
 
---changeset elizsir:4
+--changeset elizsir:5
+CREATE TABLE IF NOT EXISTS assembly_production_orders(
+    id UUID NOT NULL PRIMARY KEY,
+    car_id UUID,
+    car_model_id UUID NOT NULL,
+    color VARCHAR(100) NOT NULL,
+    wheels_id UUID NOT NULL,
+    transmission_id UUID NOT NULL,
+    rudder_id UUID NOT NULL,
+    interior_id UUID NOT NULL,
+    created_at TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP,
+    is_deleted BOOL DEFAULT FALSE
+    );
+
+--changeset elizsir:6
+CREATE TABLE IF NOT EXISTS assembly_stock_orders(
+    id UUID NOT NULL PRIMARY KEY,
+    car_id UUID NOT NULL,
+    created_at TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP,
+    is_deleted BOOL DEFAULT FALSE
+    );
+
+--changeset elizsir:7
 CREATE TABLE IF NOT EXISTS spare_part_compatibility(
     spare_part_id UUID NOT NULL,
     car_model_id UUID NOT NULL
 );
 
---changeset elizsir:5 splitStatements:false endDelimiter:""
+--changeset elizsir:8 splitStatements:false endDelimiter:""
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_cars_model') THEN
@@ -61,23 +91,23 @@ ALTER TABLE cars ADD CONSTRAINT fk_cars_model FOREIGN KEY (car_model_id) REFEREN
 END IF;
 
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_cars_wheels') THEN
-ALTER TABLE cars ADD CONSTRAINT fk_cars_wheels FOREIGN KEY (wheels_id) REFERENCES spare_parts(id);
+ALTER TABLE cars ADD CONSTRAINT fk_cars_wheels FOREIGN KEY (wheels_id) REFERENCES spare_parts_info(id);
 END IF;
 
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_cars_transmission') THEN
-ALTER TABLE cars ADD CONSTRAINT fk_cars_transmission FOREIGN KEY (transmission_id) REFERENCES spare_parts(id);
+ALTER TABLE cars ADD CONSTRAINT fk_cars_transmission FOREIGN KEY (transmission_id) REFERENCES spare_parts_info(id);
 END IF;
 
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_cars_rudder') THEN
-ALTER TABLE cars ADD CONSTRAINT fk_cars_rudder FOREIGN KEY (rudder_id) REFERENCES spare_parts(id);
+ALTER TABLE cars ADD CONSTRAINT fk_cars_rudder FOREIGN KEY (rudder_id) REFERENCES spare_parts_info(id);
 END IF;
 
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_cars_interior') THEN
-ALTER TABLE cars ADD CONSTRAINT fk_cars_interior FOREIGN KEY (interior_id) REFERENCES spare_parts(id);
+ALTER TABLE cars ADD CONSTRAINT fk_cars_interior FOREIGN KEY (interior_id) REFERENCES spare_parts_info(id);
 END IF;
 
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_compatibility_spare_part') THEN
-ALTER TABLE spare_part_compatibility ADD CONSTRAINT fk_compatibility_spare_part FOREIGN KEY (spare_part_id) REFERENCES spare_parts(id);
+ALTER TABLE spare_part_compatibility ADD CONSTRAINT fk_compatibility_spare_part FOREIGN KEY (spare_part_id) REFERENCES spare_parts_info(id);
 END IF;
 
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_compatibility_car_model') THEN
@@ -86,5 +116,12 @@ END IF;
 
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'spare_part_compatibility_pkey') THEN
 ALTER TABLE spare_part_compatibility ADD PRIMARY KEY (spare_part_id, car_model_id);
+END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_spare_parts_availability_spare_part') THEN
+ALTER TABLE spare_parts_availability
+ADD CONSTRAINT fk_spare_parts_availability_spare_part
+FOREIGN KEY (spare_part_id)
+REFERENCES spare_parts_info(id);
 END IF;
 END $$;
