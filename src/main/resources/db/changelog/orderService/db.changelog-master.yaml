@@ -1,4 +1,0 @@
-databaseChangeLog:
-  - include:
-      file : v1.0.0/001_create_tables.sql
-      relativeToChangelogFile: true

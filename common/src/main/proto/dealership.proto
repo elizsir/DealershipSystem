@@ -1,0 +1,73 @@
+syntax = "proto3";
+
+package dealership;
+
+option java_package = "common.grpc";
+option java_multiple_files = true;
+
+service CarStorageService {
+  rpc GetAvailableCars (EmptyRequest) returns (CarListResponse);
+  rpc GetCarById (CarIdRequest) returns (CarResponse);
+}
+
+message EmptyRequest {}
+
+message CarIdRequest {
+  string id = 1;
+}
+
+enum CarColor{
+    UNKNOWN_COLOR = 0;
+    BLUE = 1;
+    GREEN = 2;
+    RED = 3;
+    BLACK = 4;
+    PINK = 5;
+    YELLOW = 6;
+    PURPLE = 7;
+    WHITE = 8;
+}
+
+enum CarBody{
+    UNKNOWN_BODY = 0;
+    STATION_WAGON = 1;
+    COUPE = 2;
+    SUV = 3;
+    CONVERTIBLE = 4;
+    SEDAN = 5;
+}
+
+enum CarVehicleDrive{
+    UNKNOWN_VEHICLE_DRIVE = 0;
+    BACK = 1;
+    FULL = 2;
+    FRONT = 3;
+}
+
+enum CarFuel{
+    UNKNOWN_FUEL = 0;
+    DIESEL = 1;
+    ELECTRICITY = 2;
+    GASOLINE = 3;
+}
+
+message CarResponse {
+  string car_id = 1;
+  string brand = 2;
+  string model = 3;
+  double cost = 4;
+  CarColor color = 5;
+  string transmission = 6;
+  string rudder = 7;
+  string interior = 8;
+  string wheels = 9;
+  CarFuel fuel = 10;
+  CarVehicleDrive vehicle_drive = 11;
+  int64 power = 12;
+  int64 engine_capacity = 13;
+  CarBody body = 14;
+}
+
+message CarListResponse {
+  repeated CarResponse cars = 1;
+}

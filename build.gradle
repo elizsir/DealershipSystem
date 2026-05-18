@@ -14,3 +14,19 @@ java {
 repositories {
     mavenCentral()
 }
+
+ext {
+    grpcVersion = '1.68.1'
+}
+
+subprojects {
+    configurations.all {
+        resolutionStrategy {
+            force "io.grpc:grpc-core:${grpcVersion}"
+            force "io.grpc:grpc-api:${grpcVersion}"
+            force "io.grpc:grpc-netty-shaded:${grpcVersion}"
+            force "io.grpc:grpc-stub:${grpcVersion}"
+            force "io.grpc:grpc-protobuf:${grpcVersion}"
+        }
+    }
+}
