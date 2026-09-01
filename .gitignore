@@ -15,3 +15,7 @@ Desktop.ini
 
 *.log
 *.tmp
+
+gradle/
+gradlew
+gradlew.bat
